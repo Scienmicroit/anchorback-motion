@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <title>Anchorback Motion ·「从哪来，回哪去」</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #152143;
+      --muted: #485776;
+      --blue: #234ad1;
+      --paper: #f5f4ef;
+      --line: #d7deeb;
+      --mono: ui-monospace, 'SF Mono', Consolas, monospace;
+      font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scrollbar-gutter: stable; }
+    html:has(.preview-dialog[open]) { overflow: hidden; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    main { width: min(1152px, 100% - 48px); margin: 0 auto; padding: 52px 0 40px; }
+    .intro { padding: 22px 0 34px; border-top: 1px solid #b9bfd0; }
+    .kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 13px; color: var(--blue); font-size: .875rem; font-weight: 700; }
+    .kicker::before { content: ''; width: 14px; height: 14px; border: 3px solid currentColor; border-radius: 4px; }
+    h1 { margin: 0; font-size: clamp(2.6rem, 7vw, 5.4rem); letter-spacing: -.065em; line-height: 1.12; }
+    .subtitle { margin: 9px 0 0; font-size: clamp(1.125rem, 2.4vw, 1.6rem); font-weight: 700; }
+    .intro > p:last-child { margin: 18px 0 0; color: var(--muted); line-height: 1.7; }
+    .intro a { color: var(--blue); text-underline-offset: 3px; }
+    .demo { display: grid; grid-template-columns: 260px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 18px 44px #20305c0d; }
+    .controls { display: flex; flex-direction: column; gap: 24px; padding: 26px; }
+    .controls h2, .canvas-label, .panel h2 { margin: 0; font-weight: 700; font-size: .9375rem; }
+    .actions { display: grid; gap: 9px; }
+    button { font: inherit; font-weight: 700; cursor: pointer; }
+    button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #a96700; outline-offset: 3px; }
+    .action { min-height: 46px; padding: 8px 12px; border: 1px solid #c6d3f6; border-radius: 10px; color: var(--blue); background: #eef3ff; }
+    .action:hover { background: #e0eaff; }
+    .action[aria-disabled="true"] { color: #596782; border-color: #e0e5ef; background: #f5f7fb; cursor: default; }
+    .legend { margin: auto 0 0; border-top: 1px solid var(--line); }
+    .legend div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0 0; font-size: .875rem; }
+    .legend dt { color: var(--muted); }
+    .legend dd { margin: 0; font-family: var(--mono); font-weight: 700; }
+    .hint { margin: 0; color: var(--muted); line-height: 1.6; font-size: .875rem; }
+    .motion-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; font-size: .875rem; font-weight: 700; cursor: pointer; }
+    .motion-switch input { appearance: none; display: grid; align-items: center; width: 38px; height: 22px; margin: 0; padding: 2px; border: 1px solid #657696; border-radius: 999px; background: #657696; cursor: pointer; }
+    .motion-switch input::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+    .motion-switch input:checked { border-color: var(--blue); background: var(--blue); }
+    .motion-switch input:checked::before { justify-self: end; }
+    .motion-switch input:focus-visible { outline: 3px solid #a96700; outline-offset: 3px; }
+    kbd { padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; font: .8rem var(--mono); }
+    .canvas {
+      --pad: clamp(18px, 4vw, 46px);
+      --panel-left: max(var(--pad), calc(50% - 202px));
+      --panel-width: min(404px, calc(100% - 2 * var(--pad)));
+      position: relative;
+      min-height: 638px;
+      overflow: hidden;
+      background: radial-gradient(circle, #afc1eb 1px, transparent 1.2px) -1px -1px / 18px 18px, #edf2ff;
+    }
+    .canvas-header { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 10px var(--pad); border-bottom: 1px solid #c9d5f3; background: #edf2ff; }
+    .status { display: flex; align-items: center; gap: 8px; margin: 0; color: #304579; font-size: .875rem; font-weight: 700; }
+    .status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #5274e3; }
+    .target, .panel { position: absolute; top: 88px; left: var(--panel-left); width: var(--panel-width); height: 178px; border-radius: 22px; }
+    .target { display: grid; place-items: center; border: 1px dashed #7d95d4; background: #f5f7ff9c; color: #506498; font-size: .875rem; }
+    .canvas:not([data-state="closed"]) .target { color: transparent; }
+    .guide { position: absolute; inset: auto var(--pad) 104px; border-top: 1px solid #b5c5ed; }
+    .slot { position: absolute; bottom: 78px; width: 116px; height: 52px; display: grid; place-items: center; border: 1px dashed #7d95d4; border-radius: 11px; background: #edf2ff; color: #475d93; font-size: .875rem; font-weight: 700; }
+    #slot-a { left: var(--pad); }
+    #slot-b { right: var(--pad); }
+    .slot.current { border-color: #315ade; background: #dce7ff; color: #2345bc; }
+    .slot-label { position: absolute; top: calc(100% + 10px); white-space: nowrap; }
+    .slot.current .slot-label::after { content: ' · 当前入口'; }
+    .source, .panel { background: var(--blue); color: #fff; border: 0; box-shadow: 0 8px 24px #193fa332; }
+    .source { position: absolute; inset: -1px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 11px; }
+    .source:hover { background: #193dbd; }
+    .source[inert] { clip-path: inset(50%); }
+    .source-icon { font-size: 1.2rem; line-height: 1; }
+    .panel { overflow: hidden; }
+    .panel-content { position: absolute; inset: 0 auto auto 0; width: min(404px, calc(100cqw - 2 * var(--pad))); height: 178px; padding: 24px; }
+    .canvas { container-type: inline-size; }
+    .panel h2 { color: #dfe7ff; }
+    .destination { margin: 8px 0 4px; font-size: clamp(1.9rem, 5vw, 2.35rem); font-weight: 750; letter-spacing: -.045em; }
+    .child-slot { position: absolute; left: 24px; bottom: 18px; display: grid; place-items: center; width: 126px; height: 42px; border: 1px dashed #aebfff; border-radius: 11px; color: #eef2ff; font-size: .875rem; }
+    .child-slot:focus-visible { outline-color: #ffdd8b; }
+    .child-slot .source, .child-panel { color: #233d96; background: #fff; }
+    .child-slot .source:hover { background: #ecf1ff; }
+    .child-target, .child-panel { left: auto; right: var(--pad); top: 275px; width: min(248px, calc(100% - 2 * var(--pad))); height: 118px; }
+    .child-target { visibility: hidden; }
+    .child-panel .panel-content { width: min(248px, calc(100cqw - 2 * var(--pad))); height: 118px; padding: 23px 20px; }
+    .child-panel h2 { color: #354f9d; }
+    .child-panel .child-slot { left: 20px; bottom: 14px; border-color: #7d95d4; color: #354f9d; }
+    .child-panel .child-slot .source, .grandchild-panel { color: #233d96; background: #edf2ff; }
+    .child-panel .child-slot .source:hover { background: #e0eaff; }
+    .grandchild-target, .grandchild-panel { left: var(--pad); top: 405px; width: min(208px, calc(100% - 2 * var(--pad))); height: 90px; }
+    .grandchild-panel .panel-content { width: min(208px, calc(100cqw - 2 * var(--pad))); height: 90px; padding: 24px 20px; }
+    .close { position: absolute; top: 18px; right: 18px; width: 38px; height: 38px; padding: 0; border: 1px solid #ffffff6b; border-radius: 50%; color: #fff; background: #ffffff12; font: 1.5rem/1 system-ui, sans-serif; }
+    .close:hover { background: #ffffff2e; }
+    .close:focus-visible { outline-color: #ffdd8b; }
+    .child-panel .close { color: #233d96; background: #edf2ff; border-color: #d4def8; }
+    .child-panel .close:hover { background: #e0eaff; }
+    .child-panel .close:focus-visible { outline-color: #a96700; }
+    .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+    .example { min-width: 0; padding: 22px 26px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+    .example h2 { margin: 0; font-size: 1.125rem; }
+    .example p { margin: 8px 0 16px; color: var(--muted); line-height: 1.6; }
+    .example-entry { --entry-width: min(180px, calc(100vw - 84px)); position: relative; display: grid; place-items: center; width: var(--entry-width); height: 44px; border: 1px dashed #7d95d4; border-radius: 11px; color: #475d93; background: #edf2ff; font-size: .875rem; }
+    .example-entry .source { color: var(--blue); background: #fff; box-shadow: 0 0 0 1px #b9c8ef, 0 4px 10px #193fa315; }
+    .example-entry .source:hover { background: #edf2ff; }
+    .example .menu-result { min-height: 2.8em; margin: 12px 0 0; font-size: .875rem; }
+    #menu-target, #preview-target { visibility: hidden; }
+    .menu-position { position: absolute; z-index: 2; inset: calc(100% + 8px) auto auto 0; width: var(--entry-width); height: 138px; border-radius: 12px; }
+    .menu-entry[data-side="above"] .menu-position { top: auto; bottom: calc(100% + 8px); }
+    #menu-source { z-index: 3; }
+    .menu-chevron { position: relative; width: 12px; height: 12px; }
+    .menu-chevron span { position: absolute; top: calc(50% - .75px); width: 6px; height: 1.5px; border-radius: 1px; background: currentColor; }
+    .menu-chevron-left { right: calc(50% - .25px); transform-origin: right center; rotate: 35deg; }
+    .menu-chevron-right { left: calc(50% - .25px); transform-origin: left center; rotate: -35deg; }
+    #menu-source[aria-expanded="true"] .menu-chevron-left { rotate: -35deg; }
+    #menu-source[aria-expanded="true"] .menu-chevron-right { rotate: 35deg; }
+    .menu-panel { color: var(--ink); background: #fff; box-shadow: 0 0 0 1px #d4def8, 0 10px 30px #193fa338; }
+    .menu-panel .panel-content { display: grid; gap: 2px; width: var(--entry-width); height: 138px; padding: 6px; }
+    .menu-panel button { min-width: 0; padding: 4px 10px; text-align: left; border: 0; border-radius: 7px; color: var(--ink); background: transparent; font-size: .875rem; }
+    .menu-panel button:hover, .menu-panel button:focus { background: #e4ecff; color: #173aab; }
+    .menu-panel button:focus-visible { outline: 2px solid #4262d5; outline-offset: -2px; }
+    .preview-dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: transparent; container-type: size; }
+    .preview-dialog::backdrop { background: transparent; }
+    .preview-shade { position: absolute; inset: 0; pointer-events: none; background: #17264d85; }
+    .preview-position { position: absolute; left: max(16px, calc(50% - 260px)); top: max(16px, calc(50% - 145px)); width: min(520px, calc(100% - 32px)); height: min(290px, calc(100% - 32px)); border-radius: 22px; }
+    .preview-panel { color: var(--ink); background: #fff; box-shadow: 0 18px 54px #101f6240; }
+    .preview-panel .panel-content { width: min(520px, calc(100cqw - 32px)); height: min(290px, calc(100cqh - 32px)); padding: 24px; overflow: auto; }
+    .preview-panel h2 { color: var(--ink); font-size: 1.375rem; }
+    .preview-sample { margin: 14px 0; padding: 14px; border: 1px solid #c9d5f3; border-radius: 12px; color: #23408d; background: #edf2ff; }
+    .preview-sample p { margin: 6px 0 0; line-height: 1.5; }
+    .return-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; opacity: 0; pointer-events: none; }
+    @media (min-width: 1020px) {
+      .canvas { min-height: 505px; }
+      .child-target, .child-panel { top: 191px; }
+      .grandchild-target, .grandchild-panel { top: 273px; }
+    }
+    @media (max-width: 680px) {
+      main { width: calc(100% - 28px); padding-top: 24px; }
+      .intro { padding-bottom: 24px; }
+      .demo { grid-template-columns: 1fr; }
+      .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; padding: 16px; }
+      .controls h2, .actions { grid-column: 1 / -1; }
+      .actions { grid-template-columns: 1fr 1fr; }
+      .hint { align-self: center; }
+      .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; grid-column: 1 / -1; width: 100%; }
+      .legend div { gap: 8px; padding: 8px 0 0; }
+      .canvas { min-height: 574px; }
+      #target, #panel { top: 77px; }
+      .child-target, .child-panel { top: 260px; height: 112px; }
+      .child-panel .panel-content { height: 112px; }
+      .grandchild-target, .grandchild-panel { top: 385px; height: 90px; }
+      .grandchild-panel .panel-content { height: 90px; }
+      .slot { bottom: 40px; }
+      .guide { bottom: 66px; }
+      .examples { grid-template-columns: 1fr; gap: 12px; }
+      .example { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <p class="kicker">浮层动效演示</p>
+      <h1>Anchorback Motion</h1>
+      <p class="subtitle">「从哪来，回哪去」</p>
+      <p>依次展开三层，再点子浮层的关闭按钮，观察它和孙浮层一起回位。也可以<a href="#examples">试试下拉菜单与页内预览</a>。</p>
+    </header>
+    <section class="demo" aria-label="浮层开合演示">
+      <div class="controls">
+        <h2>演示控制</h2>
+        <div class="actions">
+          <button class="action" id="move" type="button">移至入口 B</button>
+          <button class="action" id="toggle" type="button" aria-disabled="true" aria-controls="panel child-panel grandchild-panel">收回父浮层</button>
+        </div>
+        <p class="hint"><kbd>Esc</kbd> 收回最上层。点外部保持打开。</p>
+        <label class="motion-switch">
+          <span>减少动效</span>
+          <input id="reduce-motion" type="checkbox" role="switch">
+        </label>
+        <dl class="legend">
+          <div><dt>展开</dt><dd data-duration="opening">400 ms</dd></div>
+          <div><dt>收回</dt><dd data-duration="closing">300 ms</dd></div>
+        </dl>
+      </div>
+      <div class="canvas" id="canvas" data-state="closed">
+        <div class="canvas-header">
+          <h2 class="canvas-label" id="canvas-anchor" tabindex="-1">动效画布</h2>
+          <p class="status" id="status" role="status">等待展开</p>
+        </div>
+        <div class="target" id="target" aria-hidden="true">浮层展开区域</div>
+        <div class="guide" aria-hidden="true"></div>
+        <div class="slot current" id="slot-a" role="group" tabindex="-1" aria-label="入口 A 的回位锚点">
+          <span class="slot-label" aria-hidden="true">入口 A</span>
+          <button class="source" id="source" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel"><span class="source-icon" aria-hidden="true">＋</span>展开浮层</button>
+        </div>
+        <div class="slot" id="slot-b" role="group" tabindex="-1" aria-label="入口 B 的回位锚点">
+          <span class="slot-label" aria-hidden="true">入口 B</span>
+        </div>
+        <section class="panel" id="panel" role="dialog" aria-labelledby="panel-title" hidden>
+          <div class="panel-content">
+            <h2 id="panel-title" tabindex="-1">父浮层</h2>
+            <p class="destination" id="destination">回到入口 A</p>
+            <div class="child-slot" id="child-slot" role="group" tabindex="-1" aria-label="子浮层回位锚点">
+              <span aria-hidden="true">子浮层入口</span>
+              <button class="source" id="child-source" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="child-panel">展开子浮层</button>
+            </div>
+            <button class="close" id="close" type="button" aria-label="关闭父浮层及其子浮层">×</button>
+          </div>
+        </section>
+        <div class="target child-target" id="child-target" aria-hidden="true"></div>
+        <section class="panel child-panel" id="child-panel" role="dialog" aria-labelledby="child-title" hidden>
+          <div class="panel-content">
+            <h2 id="child-title" tabindex="-1">子浮层</h2>
+            <div class="child-slot" id="grandchild-slot" role="group" tabindex="-1" aria-label="孙浮层回位锚点">
+              <span aria-hidden="true">孙浮层入口</span>
+              <button class="source" id="grandchild-source" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="grandchild-panel">展开孙浮层</button>
+            </div>
+            <button class="close" id="child-close" type="button" aria-label="关闭子浮层及其孙浮层">×</button>
+          </div>
+        </section>
+        <div class="target child-target grandchild-target" id="grandchild-target" aria-hidden="true"></div>
+        <section class="panel child-panel grandchild-panel" id="grandchild-panel" role="dialog" aria-labelledby="grandchild-title" hidden>
+          <div class="panel-content">
+            <h2 id="grandchild-title">孙浮层</h2>
+            <button class="close" id="grandchild-close" type="button" aria-label="关闭孙浮层">×</button>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="examples" id="examples" aria-label="下拉菜单与页内预览">
+      <article class="example">
+        <h2 id="menu-title" tabindex="-1">下拉菜单</h2>
+        <p>选择一项查看动效规则，或点击外部收起菜单。</p>
+        <div class="example-entry menu-entry" id="menu-anchor" role="group" tabindex="-1" aria-label="下拉菜单回位锚点">
+          <span aria-hidden="true">菜单入口</span>
+          <button class="source" id="menu-source" type="button" aria-haspopup="menu" aria-controls="menu-panel" aria-expanded="false">
+            <span>选择规则</span>
+            <span class="menu-chevron" aria-hidden="true"><span class="menu-chevron-left"></span><span class="menu-chevron-right"></span></span>
+          </button>
+          <div class="menu-position" id="menu-target" aria-hidden="true"></div>
+          <div class="panel menu-panel menu-position" id="menu-panel" role="menu" aria-labelledby="menu-title" hidden>
+            <div class="panel-content" role="presentation">
+              <button type="button" role="menuitem" tabindex="-1" data-description="浮层用 400 ms 从真实入口展开。">展开规则</button>
+              <button type="button" role="menuitem" tabindex="-1" data-description="浮层用 300 ms 收回到入口的最新位置。">收回规则</button>
+              <button type="button" role="menuitem" tabindex="-1" data-description="减少动效时即时开合，并照常移交焦点。">减少动效</button>
+            </div>
+          </div>
+        </div>
+        <p class="menu-result" id="menu-result" role="status"></p>
+      </article>
+      <article class="example">
+        <h2 id="preview-entry-title" tabindex="-1">页内预览</h2>
+        <p>在当前页面查看一段动效规范。</p>
+        <div class="example-entry" id="preview-anchor" role="group" tabindex="-1" aria-label="预览回位锚点">
+          <span aria-hidden="true">预览入口</span>
+          <button class="source" id="preview-source" type="button" aria-haspopup="dialog" aria-controls="preview-dialog" aria-expanded="false">打开预览</button>
+        </div>
+      </article>
+    </section>
+  </main>
+  <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title" aria-modal="true">
+    <div class="preview-shade" aria-hidden="true"></div>
+    <div class="preview-position" id="preview-target" aria-hidden="true"></div>
+    <div class="panel preview-panel preview-position" id="preview-panel" hidden>
+      <div class="panel-content">
+        <h2 id="preview-title">动效规范预览</h2>
+        <div class="preview-sample">
+          <strong>从哪来，回哪去</strong>
+          <p>浮层从入口展开。关闭一层时，它和子层一起收回到这一层的最新入口，祖先浮层保持原位。</p>
+        </div>
+        <button class="action" id="preview-close" type="button">关闭预览</button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+    const canvas = document.querySelector('#canvas');
+    const canvasAnchor = document.querySelector('#canvas-anchor');
+    const source = document.querySelector('#source');
+    const slots = [document.querySelector('#slot-a'), document.querySelector('#slot-b')];
+    const childSlot = document.querySelector('#child-slot');
+    const move = document.querySelector('#move');
+    const toggle = document.querySelector('#toggle');
+    const destination = document.querySelector('#destination');
+    const status = document.querySelector('#status');
+    const reduceMotion = document.querySelector('#reduce-motion');
+    const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = {
+      opening: { duration: 400, easing: 'cubic-bezier(0.34, 1.2, 0.64, 1)' },
+      closing: { duration: 300, easing: 'ease-out' }
+    };
+    const contentFade = {
+      opening: { duration: 240, easing: 'ease' },
+      closing: { duration: 120, easing: 'ease-out' }
+    };
+    const stateLabels = { opening: '正在展开', open: '已展开', closing: '正在收回' };
+    const parent = {
+      name: '父浮层', state: 'closed', source,
+      panel: document.querySelector('#panel'), target: document.querySelector('#target'),
+      closeButton: document.querySelector('#close'),
+      fallbacks: () => [slots[slotIndex], canvasAnchor]
+    };
+    const child = {
+      name: '子浮层', state: 'closed', owner: parent, slot: childSlot, source: document.querySelector('#child-source'),
+      panel: document.querySelector('#child-panel'), target: document.querySelector('#child-target'),
+      closeButton: document.querySelector('#child-close'),
+      fallbacks: () => [childSlot, document.querySelector('#panel-title')]
+    };
+    const grandchildSlot = document.querySelector('#grandchild-slot');
+    const grandchild = {
+      name: '孙浮层', state: 'closed', owner: child, slot: grandchildSlot, source: document.querySelector('#grandchild-source'),
+      panel: document.querySelector('#grandchild-panel'), target: document.querySelector('#grandchild-target'),
+      closeButton: document.querySelector('#grandchild-close'),
+      fallbacks: () => [grandchildSlot, document.querySelector('#child-title')]
+    };
+    const nested = [parent, child, grandchild];
+    const menuAnchor = document.querySelector('#menu-anchor');
+    const menuChevronStrokes = [...menuAnchor.querySelectorAll('.menu-chevron span')];
+    const menuPanel = document.querySelector('#menu-panel');
+    const menuItems = [...menuPanel.querySelectorAll('[role="menuitem"]')];
+    const menuResult = document.querySelector('#menu-result');
+    const menu = {
+      state: 'closed', area: menuAnchor, source: document.querySelector('#menu-source'),
+      panel: menuPanel, target: document.querySelector('#menu-target'), focusTarget: menuItems[0],
+      fallbacks: () => [menuAnchor, document.querySelector('#menu-title')]
+    };
+    const previewDialog = document.querySelector('#preview-dialog');
+    const preview = {
+      state: 'closed', area: previewDialog, dialog: previewDialog, source: document.querySelector('#preview-source'),
+      shade: previewDialog.querySelector('.preview-shade'),
+      panel: document.querySelector('#preview-panel'), target: document.querySelector('#preview-target'),
+      closeButton: document.querySelector('#preview-close'),
+      fallbacks: () => [document.querySelector('#preview-anchor'), document.querySelector('#preview-entry-title')]
+    };
+    let slotIndex = 0;
+    let closingGroup;
+    let followsSystemMotion = true;
+    let returnFrameRequest;
+    const openLayers = new Set();
+
+    function nestedLayer() {
+      return nested.findLast(layer => layer.state !== 'closed') ?? parent;
+    }
+
+    function setState(layer, next) {
+      layer.state = next;
+      layer.panel.dataset.state = next;
+      if (next === 'opening') {
+        openLayers.delete(layer);
+        openLayers.add(layer);
+      } else if (next === 'closed') {
+        openLayers.delete(layer);
+      }
+      if (layer === menu || layer === preview) return;
+      canvas.dataset.state = parent.state;
+      const top = nestedLayer();
+      const closingCount = closingGroup?.members.length;
+      status.textContent = closingCount > 1 ? `正在同时收回 ${closingCount} 层` : top.state === 'closed' ? '等待展开' : top.name + stateLabels[top.state];
+      toggle.textContent = closingGroup ? '撤销收回' : top === parent ? '收回父浮层' : '收回全部浮层';
+      toggle.setAttribute('aria-disabled', top.state === 'closed');
+      for (const descendant of [child, grandchild]) {
+        descendant.slot.inert = descendant.owner.state === 'opening';
+        descendant.source.setAttribute('aria-disabled', descendant.owner.state !== 'open');
+      }
+    }
+
+    function rendered(element) {
+      if (!element?.isConnected || !element.getClientRects().length) return false;
+      if (element.checkVisibility) return element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+      const style = getComputedStyle(element);
+      return style.visibility === 'visible' && Number(style.opacity) > 0;
+    }
+
+    function visible(element) {
+      if (!rendered(element)) return false;
+      const { width, height, top, right, bottom, left } = element.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const x = viewport?.offsetLeft ?? 0;
+      const y = viewport?.offsetTop ?? 0;
+      return width > 0 && height > 0 && right > x && bottom > y
+        && left < x + (viewport?.width ?? innerWidth) && top < y + (viewport?.height ?? innerHeight);
+    }
+
+    function returnAnchor(layer) {
+      return [layer.source, ...layer.fallbacks()].find(visible);
+    }
+
+    function focusReturn(layer) {
+      const otherEntry = layer === menu ? preview.source : layer === preview ? menu.source : move;
+      const controls = [returnAnchor(layer), layer.owner?.closeButton, otherEntry, move, reduceMotion]
+        .filter(element => rendered(element) && !element.closest('[inert], :disabled, [aria-disabled="true"]'));
+      (controls.find(element => visible(element)) ?? controls[0])?.focus({ preventScroll: true });
+    }
+
+    function frame(element, area) {
+      if (!element) return null;
+      const bounds = element.getBoundingClientRect();
+      const { left, top } = area.getBoundingClientRect();
+      return {
+        left: `${bounds.left - left - area.clientLeft}px`, top: `${bounds.top - top - area.clientTop}px`,
+        width: `${bounds.width}px`, height: `${bounds.height}px`, borderRadius: getComputedStyle(element).borderRadius
+      };
+    }
+
+    function surface(element) {
+      const { backgroundColor, boxShadow, opacity } = getComputedStyle(element);
+      return { backgroundColor, boxShadow, opacity };
+    }
+
+    function redirect(animation, current, destination, progress) {
+      // Keep the elapsed keyframes so frame stepping can still show the old path.
+      const earlier = animation.effect.getKeyframes()
+        .filter(frame => frame.computedOffset < progress)
+        .map(({ computedOffset, ...frame }) => ({ ...frame, offset: computedOffset }));
+      animation.effect.setKeyframes([...earlier, { ...current, offset: progress }, { ...destination, offset: 1 }]);
+    }
+
+    function refreshReturn(root, members) {
+      if (!root.pending) return;
+      const anchor = returnAnchor(root);
+      const area = root.area ?? canvas;
+      const end = frame(anchor, area);
+      if (!end || !area.getClientRects().length) {
+        root.pending.complete();
+        return;
+      }
+      if (root.pending.anchor === anchor && Object.keys(end).every(key => end[key] === root.pending.end[key])) return;
+
+      for (const layer of members) {
+        const { pending, panel } = layer;
+        const progress = pending.animation.effect.getComputedTiming().progress ?? 0;
+        if (progress >= 1) continue;
+        const current = { ...frame(panel, area), ...surface(panel) };
+        const destination = { ...end, ...surface(anchor), opacity: pending.end.opacity };
+        redirect(pending.animation, current, destination, progress);
+
+        const showsLabel = anchor === layer.source;
+        if (pending.labelEffect && showsLabel !== (pending.anchor === layer.source)) {
+          const labelProgress = pending.labelEffect.effect.getComputedTiming().progress ?? 0;
+          if (labelProgress < 1) {
+            redirect(pending.labelEffect, { opacity: getComputedStyle(pending.label).opacity }, { opacity: Number(showsLabel) }, labelProgress);
+          }
+        }
+        pending.anchor = anchor;
+        pending.end = destination;
+      }
+    }
+
+    function trackReturns() {
+      if (returnFrameRequest !== undefined) return;
+      returnFrameRequest = requestAnimationFrame(() => {
+        returnFrameRequest = undefined;
+        if (closingGroup) refreshReturn(closingGroup.root, closingGroup.members);
+        for (const layer of [menu, preview]) {
+          if (layer.state === 'closing') refreshReturn(layer, [layer]);
+        }
+        if (closingGroup || menu.state === 'closing' || preview.state === 'closing') trackReturns();
+      });
+    }
+
+    function cancelPending(layer) {
+      if (!layer.pending) return;
+      clearTimeout(layer.pending.timer);
+      layer.pending.animation.cancel();
+      for (const effect of layer.pending.effects) effect.cancel();
+      layer.pending.label?.remove();
+      layer.pending = undefined;
+    }
+
+    function finishClose(layer) {
+      layer.panel.hidden = true;
+      cancelPending(layer);
+      layer.dialog?.close();
+      layer.source.inert = false;
+      layer.source.setAttribute('aria-expanded', 'false');
+      setState(layer, 'closed');
+    }
+
+    function transition(layer, open, { focusTarget = layer.focusTarget ?? layer.closeButton, group, restoreFocus = true } = {}) {
+      const { state, source, panel, target, area = canvas, dialog, shade } = layer;
+      if (open ? state === 'opening' || state === 'open' : state === 'closed' || (state === 'closing' && !group)) return;
+      const fromSource = panel.hidden;
+      if (open && dialog && !dialog.open) {
+        panel.hidden = false;
+        dialog.showModal();
+      }
+      const anchor = group ? group.anchor : returnAnchor(layer);
+      const sharesAnchor = group && group.root !== layer;
+      const from = frame(fromSource ? anchor : panel, area);
+      const to = frame(open ? target : anchor, area);
+      const content = panel.querySelector('.panel-content');
+      const contentOpacity = fromSource ? 0 : getComputedStyle(content).opacity;
+      const labelOpacity = layer.pending?.label ? Number(getComputedStyle(layer.pending.label).opacity) : 0;
+      const shadeOpacity = shade && !fromSource ? Number(getComputedStyle(shade).opacity) : 0;
+      const chevronMotion = layer === menu
+        ? menuChevronStrokes.map(stroke => ({ stroke, from: getComputedStyle(stroke).rotate }))
+        : [];
+      if (from) Object.assign(from, surface(panel));
+      cancelPending(layer);
+      const next = open ? 'opening' : 'closing';
+      setState(layer, next);
+      panel.hidden = false;
+      if (layer !== menu) source.inert = true;
+      source.setAttribute('aria-expanded', String(open || layer !== menu));
+      if (open) focusTarget?.focus({ preventScroll: true });
+
+      function settle() {
+        if (open) {
+          cancelPending(layer);
+          setState(layer, 'open');
+          return;
+        }
+        if (group) {
+          if (!sharesAnchor) finishGroup(group);
+          return;
+        }
+        const focused = document.activeElement;
+        finishClose(layer);
+        if (restoreFocus && (dialog || panel.contains(focused) || focused === document.body)) {
+          focusReturn(layer);
+        }
+      }
+
+      if (reduceMotion.checked || !from || !to) {
+        settle();
+        return;
+      }
+      const timing = motion[next];
+      Object.assign(to, surface(open ? panel : anchor), { opacity: sharesAnchor ? 0 : 1 });
+      const animation = panel.animate([from, to], { ...timing, fill: 'both' });
+      const effects = [content.animate({ opacity: [contentOpacity, open ? 1 : 0] }, {
+        ...contentFade[next], delay: open && fromSource ? 90 : 0, fill: 'both'
+      })];
+      for (const { stroke, from } of chevronMotion) {
+        const to = getComputedStyle(stroke).rotate;
+        effects.push(stroke.animate({ rotate: [from, to] }, { duration: timing.duration, easing: 'ease-in-out', fill: 'both' }));
+      }
+      if (shade && (!open || shadeOpacity < 1)) {
+        const shadeFrames = open
+          ? [{ opacity: shadeOpacity, easing: 'ease-out' }, { opacity: 1 }]
+          : [{ opacity: shadeOpacity }, { opacity: shadeOpacity, offset: 0.45, easing: 'ease-out' }, { opacity: 0, offset: 0.9 }, { opacity: 0 }];
+        effects.push(shade.animate(shadeFrames, { duration: open ? timing.duration / 2 : timing.duration, fill: 'both' }));
+      }
+      let label;
+      let labelEffect;
+      const showReturnLabel = !open && anchor === source;
+      if (layer !== menu && ((!open && !sharesAnchor) || labelOpacity > 0)) {
+        label = document.createElement('span');
+        label.className = 'return-label';
+        label.setAttribute('aria-hidden', 'true');
+        const { font, color } = getComputedStyle(source);
+        Object.assign(label.style, { font, color });
+        label.append(...Array.from(source.childNodes, node => node.cloneNode(true)));
+        panel.append(label);
+        const labelFrames = showReturnLabel
+          ? [{ opacity: labelOpacity }, { opacity: labelOpacity, offset: 0.68, easing: 'ease-out' }, { opacity: 1 }]
+          : [{ opacity: labelOpacity }, { opacity: 0 }];
+        labelEffect = label.animate(labelFrames, { duration: open ? 100 : timing.duration, fill: 'both' });
+        effects.push(labelEffect);
+      }
+      function complete() {
+        if (layer.pending?.animation === animation) settle();
+      }
+      animation.onfinish = complete;
+      layer.pending = { animation, effects, label, labelEffect, complete, anchor, end: to, timer: setTimeout(complete, timing.duration + 80) };
+      if (!open) trackReturns();
+    }
+
+    function finishGroup(group) {
+      if (closingGroup !== group) return;
+      const focused = document.activeElement;
+      const moveFocus = focused === document.body || group.members.some(layer => layer.panel.contains(focused));
+      closingGroup = undefined;
+      for (const layer of group.members) layer.panel.hidden = true;
+      for (const layer of group.members.toReversed()) finishClose(layer);
+      if (moveFocus) focusReturn(group.root);
+    }
+
+    function closeNested(root) {
+      if (root.state === 'closed' || closingGroup?.members.includes(root)) return;
+      const members = nested.slice(nested.indexOf(root)).filter(layer => layer.state !== 'closed');
+      const group = { root, members, anchor: returnAnchor(root) };
+      closingGroup = group;
+      if (reduceMotion.checked || !group.anchor) {
+        finishGroup(group);
+        return;
+      }
+      for (const layer of members) transition(layer, false, { group });
+    }
+
+    function reopenGroup() {
+      const { members } = closingGroup;
+      closingGroup = undefined;
+      for (const layer of members) transition(layer, true, { focusTarget: layer === members.at(-1) ? layer.closeButton : null });
+    }
+
+    for (const layer of nested) {
+      layer.source.addEventListener('click', () => {
+        if (closingGroup?.root === layer) reopenGroup();
+        else if (!layer.owner || layer.owner.state === 'open') transition(layer, true);
+      });
+      layer.closeButton.addEventListener('click', () => closeNested(layer));
+    }
+    toggle.addEventListener('click', () => {
+      if (closingGroup) reopenGroup();
+      else closeNested(parent);
+    });
+    move.addEventListener('click', () => {
+      slots[slotIndex].classList.remove('current');
+      slotIndex = 1 - slotIndex;
+      slots[slotIndex].classList.add('current');
+      slots[slotIndex].append(source);
+      destination.textContent = slotIndex ? '回到入口 B' : '回到入口 A';
+      move.textContent = slotIndex ? '移至入口 A' : '移至入口 B';
+    });
+
+    function openMenu(item) {
+      if (menu.state === 'open' || menu.state === 'opening') {
+        item.focus({ preventScroll: true });
+        return;
+      }
+      const { top, bottom } = menu.source.getBoundingClientRect();
+      const roomBelow = innerHeight - bottom;
+      menuAnchor.dataset.side = roomBelow < menu.target.offsetHeight + 8 && top > roomBelow ? 'above' : 'below';
+      transition(menu, true, { focusTarget: item });
+    }
+
+    menu.source.addEventListener('click', () => {
+      if (menu.state === 'open' || menu.state === 'opening') transition(menu, false);
+      else openMenu(menuItems[0]);
+    });
+    menu.source.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      openMenu(event.key === 'ArrowUp' ? menuItems.at(-1) : menuItems[0]);
+    });
+    menu.panel.addEventListener('keydown', event => {
+      if (event.key === 'Tab') {
+        setTimeout(() => {
+          if (!event.defaultPrevented && (!document.hasFocus() || !menu.panel.contains(document.activeElement))) {
+            transition(menu, false, { restoreFocus: false });
+          }
+        });
+        return;
+      }
+      const index = menuItems.indexOf(event.target);
+      if (index === -1) return;
+      const last = menuItems.length - 1;
+      const next = { ArrowDown: index === last ? 0 : index + 1, ArrowUp: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      menuItems[next].focus({ preventScroll: true });
+    });
+    for (const item of menuItems) {
+      item.addEventListener('click', () => {
+        if (menu.state === 'closing') return;
+        item.focus({ preventScroll: true });
+        menuResult.textContent = item.dataset.description;
+        transition(menu, false);
+      });
+    }
+    preview.source.addEventListener('click', () => transition(preview, true));
+    preview.closeButton.addEventListener('click', () => transition(preview, false));
+    previewDialog.addEventListener('pointerdown', event => {
+      if (event.target === previewDialog) event.preventDefault();
+    });
+    previewDialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      transition(preview, false);
+    });
+    document.addEventListener('keydown', event => {
+      if (previewDialog.open && event.key === 'Tab') {
+        event.preventDefault();
+        preview.closeButton.focus({ preventScroll: true });
+      }
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const ordered = [...openLayers];
+      const active = previewDialog.open ? preview
+        : ordered.findLast(layer => layer.panel.contains(document.activeElement)) ?? ordered.at(-1);
+      if (!active) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (nested.includes(active)) closeNested(nestedLayer());
+      else transition(active, false);
+    });
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#menu-panel, #menu-source, #preview-dialog')) transition(menu, false);
+    });
+
+    function applyMotionPreference() {
+      for (const label of document.querySelectorAll('[data-duration]')) {
+        label.textContent = reduceMotion.checked ? '即时' : `${motion[label.dataset.duration].duration} ms`;
+      }
+      if (reduceMotion.checked) {
+        if (closingGroup) finishGroup(closingGroup);
+        for (const layer of [preview, menu, ...nested]) layer.pending?.complete();
+      }
+    }
+
+    function syncSystemMotion() {
+      if (!followsSystemMotion) return;
+      reduceMotion.checked = systemMotion.matches;
+      applyMotionPreference();
+    }
+
+    reduceMotion.addEventListener('change', () => {
+      followsSystemMotion = false;
+      applyMotionPreference();
+    });
+    systemMotion.addEventListener('change', syncSystemMotion);
+    syncSystemMotion();
+  </script>
+</body>
+</html>
