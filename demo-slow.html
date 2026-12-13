@@ -77,12 +77,12 @@
   .entry > .source { background: var(--white); color: var(--blue); box-shadow: 0 0 0 1px #bacbc8; }
   .entry > .source:hover { background: #eaf1ef; }
   #preview-anchor { border-color: transparent; background: transparent; }
-  .menu-entry { width: 130px; }
-  #menu-source { z-index: 3; }
+  .menu-entry { width: 130px; margin-inline-start: auto; }
+  #menu-source { z-index: 6; }
   .menu-chevron { position: relative; width: 12px; height: 12px; }
-  .menu-chevron span { position: absolute; top: calc(50% - .75px); width: 6px; height: 1.5px; border-radius: 1px; background: currentColor; }
-  .menu-chevron-left { right: calc(50% - .25px); transform-origin: right center; rotate: 35deg; }
-  .menu-chevron-right { left: calc(50% - .25px); transform-origin: left center; rotate: -35deg; }
+  .menu-chevron span { position: absolute; top: 50%; translate: 0 -50%; width: 7px; height: 1.5px; border-radius: 1px; background: currentColor; }
+  .menu-chevron-left { left: 0; rotate: 35deg; }
+  .menu-chevron-right { right: 0; rotate: -35deg; }
   #menu-source[aria-expanded="true"] .menu-chevron-left { rotate: -35deg; }
   #menu-source[aria-expanded="true"] .menu-chevron-right { rotate: 35deg; }
   .archive-grid { display: grid; grid-template-columns: minmax(0, 1fr) 298px; gap: 16px; align-items: stretch; }
@@ -101,7 +101,7 @@
   .board-guide { position: absolute; inset: auto var(--pad) 101px; border-top: 1px dashed #839d9f; }
   .board-note { position: absolute; top: 68px; left: var(--pad); color: #4b666b; font: .76rem var(--mono); }
   .canvas:not([data-state="closed"]) .board-note { color: transparent; }
-  .tide-context { position: absolute; inset: 29% calc(var(--pad) + 6px) auto; display: grid; grid-template-columns: minmax(78px, 1fr) minmax(0, 3fr); gap: 13px; align-items: center; color: #305865; pointer-events: none; }
+  .tide-context { position: absolute; inset: 29% calc(var(--pad) + 6px) auto; display: grid; grid-template-columns: minmax(78px, 1fr) minmax(0, 3fr); gap: 13px; align-items: center; color: #305865; }
   .canvas:not([data-state="closed"]) .tide-context { opacity: .24; }
   .tide-context p { margin: 0; font-size: .8rem; }
   .tide-context strong { display: block; color: var(--blue); font: 700 clamp(1.15rem, 3.4vw, 2.9rem)/1.05 var(--mono); letter-spacing: -.065em; }
@@ -110,13 +110,30 @@
   .tide-curve::before, .tide-curve::after { content: ""; position: absolute; inset: 0; }
   .tide-curve::before { background: linear-gradient(#7caa9e72, #7caa9e13); clip-path: polygon(0 79%, 50% 62%, 100% 12%, 100% 100%, 0 100%); }
   .tide-curve::after { background: #41796e; clip-path: polygon(0 78%, 50% 61%, 100% 11%, 100% 13%, 50% 63%, 0 80%); }
-  .tide-ticks { display: flex; justify-content: space-between; color: #526c6f; font: .72rem/1.9 var(--mono); }
+  .tide-ticks { margin-top: 6px; display: flex; justify-content: space-between; color: #526c6f; font: .72rem/1.9 var(--mono); }
+  .tide-ticks button { background: transparent; border: 1px solid #a8bfba; color: var(--blue); border-radius: 5px; padding: 3px 7px; }
+  .tide-ticks button:hover { background: #dae9e5; }
+  .tide-ticks button[aria-pressed="true"] { background: #23675e; border-color: #23675e; color: white; }
+  .digit-slot { position: relative; display: inline-block; clip-path: inset(-.12em -.08em); white-space: pre; }
+  .number-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .digit-slot.is-rolling::before { opacity: 0; }
+  .digit-face { position: absolute; inset: 0; pointer-events: none; }
+  .digit-slot::before, .digit-face::before { content: attr(data-digit); }
   .target, .panel { position: absolute; top: 84px; left: max(var(--pad), calc(50% - 210px)); width: var(--panel-width); height: 188px; border-radius: 9px; }
   .target { visibility: hidden; pointer-events: none; }
   .source, .panel { background: var(--blue); color: #fff; border: 0; box-shadow: 0 7px 22px #243e492a; }
   .source { position: absolute; inset: -1px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; border-radius: 5px; font-size: .875rem; font-weight: 750; }
   .source:hover { background: #23566c; }
-  .source[inert] { clip-path: inset(50%); }
+  /* 裁掉原按钮，保留可测量的回位矩形。入口被移除时再显示备用锚点。 */
+  .source[inert] { clip-path: inset(50%); pointer-events: none; }
+  .canvas:has(#source[inert]:not([hidden])) .slot,
+  :is(.child-slot, .entry):has(> .source[inert]:not([hidden])) {
+    background: transparent;
+    border-color: transparent;
+    pointer-events: none;
+  }
+  :is(.child-slot, .entry):has(> .source[inert]:not([hidden])) > span { visibility: hidden; }
+  .reminder-panel { pointer-events: auto; }
   .source-icon { display: inline-grid; place-items: center; width: 17px; height: 17px; font-size: .77rem; border: 1px solid currentColor; border-radius: 50%; }
   .slot { position: absolute; bottom: 77px; width: min(167px, calc(50% - var(--pad) - 6px)); height: 48px; display: grid; place-items: center; border: 1px dashed #77989a; border-radius: 5px; background: #e8efeb; color: #355662; font-size: .875rem; font-weight: 730; }
   #slot-a { left: var(--pad); }
@@ -158,15 +175,33 @@
   .reminder-actions { display: flex; align-items: center; gap: 7px; }
   .reminder-actions .entry { flex: 1; min-width: 110px; }
   kbd { padding: 1px 4px; border: 1px solid var(--line); border-radius: 3px; font: .71rem var(--mono); }
-  .motion-switch { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; font-size: .875rem; font-weight: 700; }
-  .motion-switch input { appearance: none; display: grid; align-items: center; width: 38px; height: 22px; margin: 0; padding: 2px; border: 1px solid #65737b; border-radius: 999px; background: #65737b; cursor: pointer; }
-  .motion-switch input::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
-  .motion-switch input:checked { border-color: var(--blue); background: var(--blue); }
-  .motion-switch input:checked::before { justify-self: end; }
+  .motion-switch { display: grid; grid-template-columns: 1fr 42px; align-items: center; gap: 8px; cursor: pointer; font-size: .875rem; font-weight: 700; }
+  .motion-switch input {
+    grid-area: 1 / 2; appearance: none; width: 100%; height: 24px; margin: 0; cursor: pointer;
+    border: 1px solid transparent; border-radius: 999px; background: #65737b;
+    transition: background-color 200ms ease-out;
+  }
+  .motion-switch input:checked { background: var(--blue); }
+  .switch-thumb {
+    grid-area: 1 / 2; margin-left: 3px; pointer-events: none; color: #52656b;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #152d3940;
+    transition: transform 200ms ease-out, color 200ms ease-out;
+  }
+  .motion-switch input:checked + .switch-thumb { transform: translateX(100%); color: var(--blue); }
+  .switch-thumb path { opacity: 0; transition: opacity 100ms ease-out; }
+  .motion-switch input:not(:checked) + .switch-thumb .off,
+  .motion-switch input:checked + .switch-thumb .on { opacity: 1; transition-delay: 100ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .motion-switch input, .switch-thumb, .switch-thumb path { transition: none; }
+  }
+  @media (forced-colors: active) {
+    .switch-thumb { outline: 1px solid CanvasText; }
+  }
   .legend { display: flex; justify-content: space-between; gap: 12px; margin: auto 0 0; font-size: .78rem; color: var(--muted); }
   .legend div { display: flex; gap: 7px; }
   .legend dd { color: var(--ink); margin: 0; font: 700 .78rem var(--mono); }
   .menu-position, .reminder-position { position: absolute; z-index: 5; inset: calc(100% + 7px) auto auto 0; width: 164px; height: 170px; border-radius: 7px; }
+  .menu-position { left: auto; right: -1px; }
   .menu-entry[data-side="above"] .menu-position, .reminder-entry[data-side="above"] .reminder-position { top: auto; bottom: calc(100% + 7px); }
   #menu-target, #reminder-target, #preview-target { visibility: hidden; pointer-events: none; }
   .menu-panel, .reminder-panel { color: var(--ink); background: var(--white); box-shadow: 0 0 0 1px #bacbc8, 0 10px 27px #253e5438; }
@@ -234,6 +269,9 @@
     .hero-view { aspect-ratio: 1.63; }
     .section-head { display: grid; gap: 11px; }
     .canvas { min-height: 576px; }
+    .tide-context { grid-template-columns: 1fr; top: 21%; gap: 20px; }
+    .tide-context strong { font-size: 2.25rem; }
+    .tide-ticks button { padding: 6px 10px; }
     .target, .panel { top: 64px; }
     .child-target, .child-panel { top: 263px; }
     .grandchild-target, .grandchild-panel { top: 408px; }
@@ -315,9 +353,21 @@
           <p class="status" id="status" role="status">档案已归位</p>
         </div>
         <div class="board-note" aria-hidden="true">现场采集 → 复核整理</div>
-        <div class="tide-context" role="img" aria-label="北岬潮位从 2.18 米上升至 2.34 米">
-          <div aria-hidden="true"><p>最近潮位</p><strong>2.34<small> m</small></strong><p>较前次 +12 cm</p></div>
-          <div aria-hidden="true"><div class="tide-curve"></div><div class="tide-ticks"><span>07:20</span><span>07:30</span><span>07:40</span></div></div>
+        <div class="tide-context">
+          <div role="status" aria-atomic="true">
+            <p>采样潮位</p>
+            <strong><span id="tide-level">2.34</span><small> m</small></strong>
+            <p id="tide-delta">较前次 +<span>12</span> cm</p>
+            <p id="first-sample" hidden>首次采样</p>
+          </div>
+          <div>
+            <div class="tide-curve" role="img" aria-label="北岬潮位从 2.18 米上升至 2.34 米"></div>
+            <div class="tide-ticks" role="group" aria-label="选择采样时间查看潮位">
+              <button type="button" data-level="2.18" aria-pressed="false">07:20</button>
+              <button type="button" data-level="2.22" aria-pressed="false">07:30</button>
+              <button type="button" data-level="2.34" aria-pressed="true">07:40</button>
+            </div>
+          </div>
         </div>
         <div class="target" id="target" aria-hidden="true"></div>
         <div class="board-guide" aria-hidden="true"></div>
@@ -369,7 +419,7 @@
           <button class="action" id="toggle" type="button" aria-disabled="true" aria-controls="panel child-panel grandchild-panel">归档</button>
           <button class="action full" id="visibility-step" type="button" aria-describedby="visibility-status">暂时隐藏档案入口</button>
         </div>
-        <p class="control-note" id="visibility-status" role="status">档案入口和备用锚点均可见。</p>
+        <p class="control-note" id="visibility-status" role="status">档案可回到原按钮的位置。</p>
 
         <div class="control-section reminder-controls">
           <div class="reminder-actions">
@@ -390,13 +440,21 @@
           <p class="control-note" id="reminder-help" role="status">提醒到时从「采样提示」打开。也可按 <kbd>Alt + R</kbd>。</p>
         </div>
         <div class="control-section">
-          <label class="motion-switch"><span>减少动效</span><input id="reduce-motion" type="checkbox" role="switch"></label>
+          <label class="motion-switch">
+            <span>减少动效</span>
+            <input id="reduce-motion" type="checkbox" role="switch">
+            <svg class="switch-thumb" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"
+                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path class="off" d="M5.5 5.5l7 7m0-7l-7 7"/>
+              <path class="on" d="M4.5 9l3 3 6-6"/>
+            </svg>
+          </label>
         </div>
         <dl class="legend"><div><dt>展开</dt><dd data-duration="opening"></dd></div><div><dt>收回</dt><dd data-duration="closing"></dd></div></dl>
       </aside>
     </div>
 
-    <div class="record-head"><h3>本期采样</h3><p id="menu-result" role="status">全部 · 3 条</p></div>
+    <div class="record-head"><h3>本期采样</h3><p id="menu-result" role="status" aria-atomic="true"><span id="filter-name">全部</span> · <span id="record-count">3</span> 条</p></div>
     <div class="record-list">
       <article class="record" data-kind="tide"><time datetime="07:40">07:40 · 潮位</time><h3 tabindex="-1">北岬潮尺</h3><p>潮位 2.34 m，较上一次采样上升 12 cm。</p></article>
       <article class="record" data-kind="wind"><time datetime="07:30">07:30 · 风况</time><h3 tabindex="-1">灯塔露台</h3><p>东北风 4.2 m/s，近岸海面有轻浪。</p></article>
@@ -408,8 +466,9 @@
     <p class="eyebrow">OBSERVATION ROUTE</p>
     <h2 id="walkthrough-title">按规范体验</h2>
     <ol class="route">
+      <li><strong>切换采样时间</strong>点潮位曲线下的时间，比较 2.18、2.22 和 2.34 米。只有变化的数字滚动，数值增大时向上，减小时向下。</li>
       <li><strong>从入口出发，跟着入口回位</strong>打开北岬档案。收回前或收回途中点「移至复核栏」，观察外壳改向。也可以滚动页面或调整窗口大小。</li>
-      <li><strong>让入口离开画面</strong>档案打开后，先隐藏入口再关闭，观察备用锚点。再试一次，同时隐藏入口和锚点，观察即时收回。关完可恢复两者。</li>
+      <li><strong>让入口离开画面</strong>档案打开后，先隐藏入口再关闭，观察备用锚点。恢复入口并重新打开档案，依次隐藏入口和备用锚点，再关闭，观察窗口向中心缩小淡出。</li>
       <li><strong>比较嵌套与中断</strong>展开档案、潮位读数、原始采样。关潮位读数时，两个子层一起回位，档案留在原处。试试展开途中归档，或收回途中撤销。按 <kbd>Esc</kbd> 只收最上层。</li>
       <li><strong>比较菜单和系统界面</strong>再点「筛选记录」可收回菜单，原位文字始终相同，箭头经过水平线。也可以用 <kbd>Tab</kbd> 离开、点外部或选中一项。「定位首条记录」会把焦点交给记录。日期控件由浏览器显示。自动提醒和快捷键都从「采样提示」展开。</li>
       <li><strong>观察遮罩和焦点</strong>查看原图，试着按 <kbd>Tab</kbd> 或点遮罩。遮罩先调暗，窗口随后到位。关闭时，背景在窗口回位后恢复交互。</li>
@@ -493,7 +552,8 @@
     const menuPanel = document.querySelector('#menu-panel');
     const menuItems = [...menuPanel.querySelectorAll('[role="menuitemradio"], [role="menuitem"]')];
     const records = [...document.querySelectorAll('.record[data-kind]')];
-    const menuResult = document.querySelector('#menu-result');
+    const filterName = document.querySelector('#filter-name');
+    const recordCount = document.querySelector('#record-count');
     const menu = {
       state: 'closed', area: menuAnchor, source: document.querySelector('#menu-source'),
       panel: menuPanel, target: document.querySelector('#menu-target'), focusTarget: menuItems[0],
@@ -538,6 +598,124 @@
     let paused = false;
     let clockFrame;
 
+    const digitDuration = 300 * slowdown;
+    const digitTracks = new Map();
+
+    function finishDigit(slot) {
+      const track = digitTracks.get(slot);
+      if (!track) return;
+      clearTimeout(track.timer);
+      for (const effect of [track.animation, ...track.effects]) effect.cancel();
+      digitTracks.delete(slot);
+      slot.classList.remove('is-rolling');
+      for (const face of slot.querySelectorAll('.digit-face')) face.remove();
+    }
+
+    function rollDigit(slot, next, direction, timing, clock) {
+      const previous = slot.dataset.digit;
+
+      // Sample the visible glyphs before a rapid update reverses or replaces them.
+      const faces = [...slot.querySelectorAll('.digit-face')].map(face => {
+        const style = getComputedStyle(face);
+        return { digit: face.dataset.digit, transform: style.transform, opacity: style.opacity, filter: style.filter };
+      });
+      finishDigit(slot);
+      if (!faces.length) faces.push({ digit: previous, transform: 'translateY(0)', opacity: 1, filter: 'blur(0)' });
+      if (!faces.some(face => face.digit === next)) {
+        faces.push({ digit: next, transform: `translateY(${direction * .4}em) scale(.68)`, opacity: 0, filter: 'blur(.13em)' });
+      }
+
+      slot.dataset.digit = next;
+      slot.classList.add('is-rolling');
+      const animations = faces.map(({ digit, transform, opacity, filter }) => {
+        const face = document.createElement('span');
+        face.className = 'digit-face';
+        face.dataset.digit = digit;
+        face.setAttribute('aria-hidden', 'true');
+        slot.append(face);
+        const start = { transform, opacity, filter };
+        const exit = { transform: `translateY(${-direction * .4}em) scale(.68)`, opacity: 0, filter: 'blur(.13em)' };
+        const frames = digit === next
+          ? [
+              { ...start, easing: 'cubic-bezier(.36, 0, .48, 1)' },
+              { offset: .58, transform: `translateY(${-direction * .05}em) scale(.96)`, opacity: .96, filter: 'blur(.006em)', easing: 'ease-in-out' },
+              { transform: 'translateY(0) scale(1)', opacity: 1, filter: 'blur(0)' }
+            ]
+          : [{ ...start, easing: 'cubic-bezier(.35, 0, .55, 1)' }, { ...exit, offset: .48 }, exit];
+        return face.animate(frames, timing);
+      });
+      const [animation, ...effects] = animations;
+      function complete() {
+        if (digitTracks.get(slot)?.animation !== animation) return;
+        finishDigit(slot);
+        if (!clock) updateInspector();
+      }
+      animation.onfinish = complete;
+      const duration = Math.round(animation.effect.getComputedTiming().endTime);
+      const track = { animation, effects, duration, complete, clock };
+      digitTracks.set(slot, track);
+      if (!clock) pacePending(track);
+    }
+
+    function rollNumber(element, next, clock = false) {
+      const previous = element.textContent;
+      if (previous === next) return;
+      if (reduceMotion.checked || previous.length !== next.length || !element.getClientRects().length) {
+        for (const slot of element.children) finishDigit(slot);
+        element.textContent = next;
+        return;
+      }
+      if (!element.children.length) {
+        // Keep the complete value in a single text node for assistive technology.
+        const value = document.createElement('span');
+        value.className = 'number-text';
+        element.replaceChildren(value, ...Array.from(previous, character => {
+          const slot = document.createElement('span');
+          slot.className = 'digit-slot';
+          slot.setAttribute('aria-hidden', 'true');
+          slot.dataset.digit = character;
+          return slot;
+        }));
+      }
+      element.firstElementChild.textContent = next;
+      const numeric = text => Number(text.replace(/[-:\s]/g, ''));
+      const direction = numeric(next) > numeric(previous) ? 1 : -1;
+      const changed = [];
+      for (let index = 0; index < next.length; index++) {
+        if (previous[index] !== next[index]) changed.push(index);
+      }
+      // Stagger changed places while keeping all digits on the same timeline.
+      const total = clock ? 180 : digitDuration;
+      const spread = Math.min(.22 * (changed.length - 1), .30) * total;
+      for (const [order, index] of changed.entries()) {
+        const slot = element.children[index + 1];
+        const delay = spread && !digitTracks.has(slot) ? spread * order / (changed.length - 1) : 0;
+        const timing = { duration: total - spread, delay, endDelay: spread - delay, fill: 'both' };
+        rollDigit(slot, next[index], direction, timing, clock);
+      }
+      if (!clock) updateInspector();
+    }
+
+    const tideContext = document.querySelector('.tide-context');
+    const tideTicks = [...document.querySelectorAll('.tide-ticks button')];
+    const tideLevel = document.querySelector('#tide-level');
+    const tideDelta = document.querySelector('#tide-delta');
+    for (const [index, tick] of tideTicks.entries()) {
+      tick.addEventListener('click', () => {
+        if (tick.getAttribute('aria-pressed') === 'true') return;
+        for (const button of tideTicks) button.setAttribute('aria-pressed', button === tick);
+        rollNumber(tideLevel, tick.dataset.level);
+        document.querySelector('#first-sample').hidden = index !== 0;
+        if (index) {
+          const difference = Math.round((Number(tick.dataset.level) - Number(tideTicks[index - 1].dataset.level)) * 100);
+          rollNumber(tideDelta.querySelector('span'), String(difference).padStart(2, '\u2007'));
+        } else {
+          for (const slot of tideDelta.querySelectorAll('.digit-slot')) finishDigit(slot);
+        }
+        tideDelta.hidden = index === 0;
+      });
+    }
+
     function nestedLayer() {
       return nested.findLast(layer => layer.state !== 'closed') ?? parent;
     }
@@ -553,6 +731,7 @@
       }
       if (!nested.includes(layer)) return;
       canvas.dataset.state = parent.state;
+      tideContext.inert = parent.state !== 'closed';
       const top = nestedLayer();
       const closingCount = closingGroup?.members.length;
       status.textContent = closingCount > 1 ? `正在归档 ${closingCount} 层记录` : top.state === 'closed' ? '档案已归位' : top.name + stateLabels[top.state];
@@ -607,6 +786,22 @@
       return { backgroundColor, boxShadow, opacity };
     }
 
+    function panelFrame(panel) {
+      // Keep layout dimensions separate from scale when a close is interrupted.
+      const { left, top, width, height, borderRadius, scale } = getComputedStyle(panel);
+      return { left, top, width, height, borderRadius, scale, ...surface(panel) };
+    }
+
+    function closeFrame(layer, root, anchor, current) {
+      if (anchor) {
+        return { ...frame(anchor, root.area ?? canvas), ...surface(anchor), scale: '1', opacity: layer === root ? 1 : 0 };
+      }
+      const origin = layer === root ? current : panelFrame(root.panel);
+      const centered = (position, size) =>
+        `${parseFloat(origin[position]) + (parseFloat(origin[size]) - parseFloat(current[size])) / 2}px`;
+      return { ...current, left: centered('left', 'width'), top: centered('top', 'height'), scale: '0', opacity: 0 };
+    }
+
     function redirect(animation, current, destination, progress) {
       // Keep the elapsed keyframes so frame stepping can still show the old path.
       const earlier = animation.effect.getKeyframes()
@@ -620,18 +815,18 @@
       const anchor = returnAnchor(root);
       const area = root.area ?? canvas;
       const end = frame(anchor, area);
-      if (!end || !area.getClientRects().length) {
+      if (!area.getClientRects().length) {
         root.pending.complete();
         return;
       }
-      if (root.pending.anchor === anchor && Object.keys(end).every(key => end[key] === root.pending.end[key])) return;
+      if (root.pending.anchor === anchor && (!end || Object.keys(end).every(key => end[key] === root.pending.end[key]))) return;
 
       for (const layer of members) {
         const { pending, panel } = layer;
         const progress = pending.animation.effect.getComputedTiming().progress ?? 0;
         if (progress >= 1) continue;
-        const current = { ...frame(panel, area), ...surface(panel) };
-        const destination = { ...end, ...surface(anchor), opacity: pending.end.opacity };
+        const current = panelFrame(panel);
+        const destination = closeFrame(layer, root, anchor, current);
         redirect(pending.animation, current, destination, progress);
 
         const showsLabel = anchor === layer.source;
@@ -667,14 +862,18 @@
       layer.pending = undefined;
     }
 
+    function playbackTracks() {
+      const transitions = layers.map(layer => layer.pending).filter(Boolean);
+      return transitions.concat([...digitTracks.values()].filter(track => !track.clock));
+    }
+
     function updateInspector() {
       cancelAnimationFrame(clockFrame);
-      const track = preview.pending ?? menu.pending ?? reminder.pending ?? closingGroup?.root.pending ?? nested.findLast(layer => layer.pending)?.pending;
+      const track = preview.pending ?? menu.pending ?? reminder.pending ?? closingGroup?.root.pending ?? nested.findLast(layer => layer.pending)?.pending
+        ?? playbackTracks()[0];
       const elapsed = Number(track?.animation.currentTime ?? 0);
       const canStep = paused && track && !reduceMotion.checked;
-      const clockText = reduceMotion.checked ? '减少动效已开启' : track
-        ? `${Math.floor(elapsed / frameStep)} / ${track.duration / frameStep} 帧`
-        : paused ? '已暂停，等待开合' : '等待开合';
+      const clockText = reduceMotion.checked ? '减少动效已开启' : paused ? '已暂停，等待操作' : '等待操作';
       const toggleText = paused ? '继续' : '暂停';
       const previousDisabled = String(!canStep || elapsed <= 0);
       const nextDisabled = String(!canStep || elapsed >= track.duration);
@@ -682,7 +881,21 @@
         if (inspector.toggle.textContent !== toggleText) inspector.toggle.textContent = toggleText;
         if (inspector.previous.getAttribute('aria-disabled') !== previousDisabled) inspector.previous.setAttribute('aria-disabled', previousDisabled);
         if (inspector.next.getAttribute('aria-disabled') !== nextDisabled) inspector.next.setAttribute('aria-disabled', nextDisabled);
-        if (inspector.clock.textContent !== clockText) inspector.clock.textContent = clockText;
+        const clock = inspector.clock;
+        if (track && !reduceMotion.checked) {
+          const current = String(Math.floor(elapsed / frameStep)).padStart(2, '\u2007');
+          const total = String(track.duration / frameStep);
+          if (!clock.firstElementChild) {
+            const counter = document.createElement('span');
+            counter.textContent = current;
+            clock.replaceChildren(counter, ' / ', document.createElement('span'), ' 帧');
+          }
+          rollNumber(clock.firstElementChild, current, true);
+          rollNumber(clock.lastElementChild, total, true);
+        } else if (clock.textContent !== clockText) {
+          for (const slot of clock.querySelectorAll('.digit-slot')) finishDigit(slot);
+          clock.textContent = clockText;
+        }
       }
       if (track && !paused) clockFrame = requestAnimationFrame(updateInspector);
     }
@@ -707,11 +920,10 @@
       inspector.element.addEventListener('click', event => {
         if (event.target === inspector.toggle) {
           paused = !paused;
-          for (const layer of layers) if (layer.pending) pacePending(layer.pending);
+          for (const pending of playbackTracks()) pacePending(pending);
         } else if (paused && event.target.matches('[data-step][aria-disabled="false"]')) {
           const direction = Number(event.target.dataset.step);
-          for (const { pending } of layers) {
-            if (!pending) continue;
+          for (const pending of playbackTracks()) {
             const current = Number(pending.animation.currentTime ?? 0) / frameStep;
             const boundary = direction > 0 ? Math.floor(current) : Math.ceil(current);
             const next = Math.max(0, Math.min(pending.duration, (boundary + direction) * frameStep));
@@ -743,19 +955,20 @@
       }
       const anchor = group ? group.anchor : returnAnchor(layer);
       const sharesAnchor = group && group.root !== layer;
-      const openingFromEntry = open && fromSource && anchor === source && layer !== menu;
-      const from = frame(fromSource ? anchor : panel, area);
-      const to = frame(open ? target : anchor, area);
+      const openingFromEntry = open && fromSource && anchor === source;
+      const fadeEntryLabel = openingFromEntry && layer !== menu;
+      const from = fromSource ? frame(anchor, area) : panelFrame(panel);
+      const to = open ? frame(target, area) : closeFrame(layer, group?.root ?? layer, anchor, from);
       const content = panel.querySelector('.panel-content');
       const contentOpacity = fromSource ? 0 : getComputedStyle(content).opacity;
       const labelOpacity = layer.pending?.label
         ? Number(getComputedStyle(layer.pending.label).opacity)
-        : Number(openingFromEntry);
+        : Number(fadeEntryLabel);
       const shadeOpacity = shade && !fromSource ? Number(getComputedStyle(shade).opacity) : 0;
       const chevronMotion = layer === menu
         ? menuChevronStrokes.map(stroke => ({ stroke, from: getComputedStyle(stroke).rotate }))
         : [];
-      if (from) Object.assign(from, surface(openingFromEntry ? source : panel));
+      if (fromSource && from) Object.assign(from, surface(openingFromEntry ? source : panel));
       cancelPending(layer);
       const next = open ? 'opening' : 'closing';
       setState(layer, next);
@@ -788,11 +1001,11 @@
         return;
       }
       const timing = motion[next];
-      Object.assign(to, surface(open ? panel : anchor), { opacity: sharesAnchor ? 0 : 1 });
+      if (open) Object.assign(to, surface(panel), { opacity: 1, scale: '1' });
       const animation = panel.animate([from, to], { ...timing, fill: 'both' });
       const effects = [content.animate({ opacity: [contentOpacity, open ? 1 : 0] }, {
         ...contentFade[next],
-        delay: open && fromSource ? (openingFromEntry ? entryFadeDuration : 90 * slowdown) : 0,
+        delay: open && fromSource ? (fadeEntryLabel ? entryFadeDuration : 90 * slowdown) : 0,
         fill: 'both'
       })];
       for (const { stroke, from } of chevronMotion) {
@@ -851,7 +1064,7 @@
       const members = nested.slice(nested.indexOf(root)).filter(layer => layer.state !== 'closed');
       const group = { root, members, anchor: returnAnchor(root) };
       closingGroup = group;
-      if (reduceMotion.checked || !group.anchor) {
+      if (reduceMotion.checked) {
         finishGroup(group);
         return;
       }
@@ -890,7 +1103,7 @@
       canvasAnchor.hidden = visibilityCase === 2;
       slots.forEach((slot, index) => { slot.hidden = visibilityCase === 2 && index === slotIndex; });
       visibilityStep.textContent = ['暂时隐藏档案入口', '再隐藏备用锚点', '恢复入口和锚点'][visibilityCase];
-      visibilityStatus.textContent = ['档案入口和备用锚点均可见。', '档案入口已隐藏，备用锚点可见。', '入口和备用锚点均不可见。'][visibilityCase];
+      visibilityStatus.textContent = ['档案可回到原按钮的位置。', '档案入口已隐藏，备用锚点可见。', '入口和备用锚点均不可见。'][visibilityCase];
     }
 
     visibilityStep.addEventListener('click', () => {
@@ -957,14 +1170,15 @@
         for (const option of menuItems) {
           if (option.hasAttribute('aria-checked')) option.setAttribute('aria-checked', option === item);
         }
-        menuResult.textContent = `${item.textContent.trim()} · ${count} 条`;
+        filterName.textContent = item.textContent.trim();
+        rollNumber(recordCount, String(count));
         transition(menu, false);
       });
     }
 
     document.querySelector('#observation-date').addEventListener('change', event => {
       if (!event.target.value) return;
-      for (const date of document.querySelectorAll('[data-date]')) date.textContent = event.target.value;
+      for (const date of document.querySelectorAll('[data-date]')) rollNumber(date, event.target.value);
     });
 
     function openReminder(scroll = false) {
@@ -1092,6 +1306,7 @@
         label.textContent = reduceMotion.checked ? '即时' : `${motion[label.dataset.duration].duration / 1000} s`;
       }
       if (reduceMotion.checked) {
+        for (const slot of digitTracks.keys()) finishDigit(slot);
         if (pageScroll) {
           const { end } = pageScroll;
           stopPageScroll();
