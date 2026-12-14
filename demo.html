@@ -52,9 +52,50 @@
   .button-link:hover { color: #fff; background: #23566c; }
   .text-link { color: var(--ink); text-decoration-color: #9cadad; text-underline-offset: 4px; font-weight: 690; }
   .hero-figure { margin: 0; min-width: 0; }
-  .hero-view, .preview-photo { background: #a0b4bc var(--coast) center 48% / cover no-repeat; }
+  .hero-view::before, .preview-photo { background: #a0b4bc var(--coast) center 48% / cover no-repeat; }
   .hero-view { aspect-ratio: 1.67; border-radius: 8px 8px 1px 1px; position: relative; overflow: hidden; }
-  .hero-view::after { content: ""; position: absolute; inset: auto 0 0; height: 20%; background: linear-gradient(transparent, #14242d26); }
+  @property --photo-zoom { syntax: "<number>"; inherits: true; initial-value: 1; }
+  .hero-view::before { content: ""; position: absolute; inset: 0; transform-origin: 90% 19%; transform: scale(var(--photo-zoom, 1)); }
+  .hero-view::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(transparent, #071d2bd9); pointer-events: none; }
+  .zoom-controls {
+    position: absolute; z-index: 1; inset: auto 2% 3%; display: flex; align-items: center;
+    color: white; --position: calc((var(--photo-zoom, 1) - 1) * 50%);
+  }
+  .zoom-controls button {
+    display: flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+    border: 0; background: transparent; padding: 0; border-radius: 22px;
+  }
+  .zoom-controls button:hover { background: #ffffff21; }
+  .zoom-controls button:focus-visible, .zoom-rail:has(input:focus-visible) { outline: 2px solid white; outline-offset: 1px; }
+  .zoom-controls .zoom-reset { width: 84px; gap: 6px; font: 600 13px var(--mono); margin-left: 4px; background: #0a202c80; height: 34px; border: 1px solid #ffffff47; }
+  .zoom-controls .zoom-reset:hover { background: #0a202cbf; }
+  .zoom-rail { flex: 1; position: relative; height: 44px; min-width: 0; border-radius: 6px; }
+  .zoom-rail input {
+    position: absolute; inset: 0; width: 100%; height: 100%; appearance: none; margin: 0;
+    opacity: 0; cursor: pointer; touch-action: pan-y;
+  }
+  .zoom-rail input::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; }
+  .zoom-rail input::-moz-range-thumb { width: 20px; height: 20px; border: 0; }
+  .zoom-track { position: absolute; inset: 20px 10px; border-radius: 4px; background: #ffffff59; pointer-events: none; }
+  .zoom-track::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(to right, white var(--position), transparent var(--position)),
+                radial-gradient(circle at center, white 1px, transparent 1.5px) center / 25% 100%;
+  }
+  .zoom-track::after {
+    content: ""; position: absolute; left: var(--position); top: 50%; width: 20px; height: 20px;
+    transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, var(--blue) 3px, white 3.5px);
+    box-shadow: 0 1px 5px #0b253966; transition: transform 220ms cubic-bezier(.2, 1.6, .4, 1), box-shadow 180ms;
+  }
+  .zoom-rail input:active + .zoom-track::after {
+    transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 5px #ffffff38, 0 2px 7px #0b253977;
+    transition-duration: 100ms; transition-timing-function: ease-out;
+  }
+  body:has(#reduce-motion:checked) .zoom-track::after { transition: none; }
+  @media (forced-colors: active) {
+    .zoom-rail input { appearance: auto; opacity: 1; }
+    .zoom-track { display: none; }
+  }
   .photo-caption { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
   .photo-caption strong { display: block; margin: 0 0 2px; font-size: .95rem; }
   .photo-caption small { display: block; color: var(--muted); font: .75rem/1.5 var(--mono); }
@@ -267,6 +308,9 @@
     h1 span { display: inline; }
     .hero-intro { margin-bottom: 14px; }
     .hero-view { aspect-ratio: 1.63; }
+    .zoom-controls { inset: auto 4px 4px; }
+    .zoom-controls button { width: 36px; }
+    .zoom-controls .zoom-reset { width: 74px; margin: 0 4px 0 0; font-size: 12px; gap: 4px; }
     .section-head { display: grid; gap: 11px; }
     .canvas { min-height: 576px; }
     .tide-context { grid-template-columns: 1fr; top: 21%; gap: 20px; }
@@ -310,8 +354,25 @@
         <a class="text-link" href="#walkthrough">操作指南</a>
       </div>
     </div>
-    <figure class="hero-figure">
-      <div class="hero-view" role="img" aria-label="薄雾中的北岬灯塔立在黑色岩岸，海浪拍打岸边"></div>
+    <figure class="hero-figure" aria-label="薄雾中的北岬灯塔立在黑色岩岸，海浪拍打岸边">
+      <div class="hero-view">
+        <div class="zoom-controls" role="group" aria-label="北岬灯塔照片缩放">
+          <button type="button" id="zoom-out" aria-label="缩小照片">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M3 9h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="zoom-rail">
+            <input id="photo-zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="照片放大倍率" aria-valuetext="1.00 倍">
+            <span class="zoom-track" aria-hidden="true"></span>
+          </div>
+          <button type="button" id="zoom-in" aria-label="放大照片">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M3 9h12M9 3v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="zoom-reset" aria-label="重置照片倍率" title="恢复 1 倍">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M2 2v4h4M2 6a6 6 0 1 1 .5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><span id="zoom-value">1.00</span>×</span>
+          </button>
+        </div>
+      </div>
       <figcaption class="photo-caption">
         <div id="preview-entry-title" tabindex="-1"><strong>北岬 · 黎明</strong><small>沿岸观测影像 · 虚构样本</small></div>
         <div class="entry" id="preview-anchor">
@@ -466,6 +527,7 @@
     <p class="eyebrow">OBSERVATION ROUTE</p>
     <h2 id="walkthrough-title">按规范体验</h2>
     <ol class="route">
+      <li><strong>拉近北岬灯塔</strong>拖动照片下方的滑块，或点击轨道观察画面平滑变焦。方向键每次调整 0.1 倍，点击倍率恢复全景。</li>
       <li><strong>切换采样时间</strong>点潮位曲线下的时间，比较 2.18、2.22 和 2.34 米。只有变化的数字滚动，数值增大时向上，减小时向下。</li>
       <li><strong>从入口出发，跟着入口回位</strong>打开北岬档案。收回前或收回途中点「移至复核栏」，观察外壳改向。也可以滚动页面或调整窗口大小。</li>
       <li><strong>让入口离开画面</strong>档案打开后，先隐藏入口再关闭，观察备用锚点。恢复入口并重新打开档案，依次隐藏入口和备用锚点，再关闭，观察窗口向中心缩小淡出。</li>
@@ -636,12 +698,13 @@
       for (const face of slot.querySelectorAll('.digit-face')) face.remove();
     }
 
-    function rollDigit(slot, next, direction, timing) {
+    function rollDigit(slot, next, direction, timing, scrub) {
       const previous = slot.dataset.digit;
 
       const faces = new Map();
       for (const face of slot.querySelectorAll('.digit-face')) {
         const style = getComputedStyle(face);
+        if (scrub && Number(style.opacity) < .001 && face.dataset.digit !== next) continue;
         const matrix = new DOMMatrixReadOnly(style.transform);
         const em = parseFloat(style.fontSize);
         faces.set(face.dataset.digit, [
@@ -670,10 +733,11 @@
       }
       animation.onfinish = complete;
       const track = { animation, effects };
+      if (scrub) track.scrubDirection = direction;
       digitTracks.set(slot, track);
     }
 
-    function rollNumber(element, next) {
+    function rollNumber(element, next, { scrub = false } = {}) {
       const previous = element.textContent;
       if (previous === next) return;
       if (reduceMotion.checked || previous.length !== next.length || !element.getClientRects().length) {
@@ -700,16 +764,82 @@
       for (let index = 0; index < next.length; index++) {
         if (previous[index] !== next[index]) changed.push(index);
       }
-      // Use the same per-digit motion at every rank. Only the start times differ.
-      const spreadFrames = changed.length <= 1 ? 0 : changed.length === 2 ? 7 : 10;
+      // Compress the same curves during a drag so the readout stays close to the pointer.
+      const duration = scrub ? 150 : digitDuration;
+      const spreadFrames = scrub ? Math.min(2, changed.length - 1)
+        : changed.length <= 1 ? 0 : changed.length === 2 ? 7 : 10;
       const spread = spreadFrames * 1000 / 60;
       for (const [order, index] of changed.entries()) {
         const slot = element.children[index + 1];
-        const delay = spread && !digitTracks.has(slot) ? spread * order / (changed.length - 1) : 0;
-        const timing = { duration: digitDuration, delay, endDelay: spread - delay, fill: 'both' };
-        rollDigit(slot, next[index], direction, timing);
+        const running = digitTracks.get(slot);
+        // Reuse the incoming glyph during handoff instead of restarting on every pointer event.
+        if (scrub && running?.scrubDirection === direction &&
+            running.animation.effect.getComputedTiming().progress < .4) {
+          const incoming = slot.querySelector('[data-digit="' + slot.dataset.digit + '"]');
+          if (incoming && !slot.querySelector('[data-digit="' + next[index] + '"]')) {
+            incoming.dataset.digit = slot.dataset.digit = next[index];
+            continue;
+          }
+        }
+        const delay = spread && !running ? spread * order / (changed.length - 1) : 0;
+        const timing = { duration, delay, endDelay: spread - delay, fill: 'both' };
+        rollDigit(slot, next[index], direction, timing, scrub);
       }
     }
+
+    const photo = document.querySelector('.hero-view');
+    const zoom = document.querySelector('#photo-zoom');
+    const zoomValue = document.querySelector('#zoom-value');
+    let zoomTrack;
+    let dragStart;
+    let dragging = false;
+
+    function setZoom(value, direct = false) {
+      zoom.value = value;
+      const target = zoom.valueAsNumber;
+      const text = target.toFixed(2);
+      zoom.setAttribute('aria-valuetext', text + ' 倍');
+      // The photo, fill and thumb share one interpolated value, including during reversal.
+      const from = Number(getComputedStyle(photo).getPropertyValue('--photo-zoom')) || 1;
+      zoomTrack?.complete();
+      photo.style.setProperty('--photo-zoom', target);
+      rollNumber(zoomValue, text, { scrub: direct });
+      if (direct || reduceMotion.checked || !window.CSS?.registerProperty || from === target) return;
+      const duration = 300;
+      const animation = photo.animate([{ '--photo-zoom': from }, { '--photo-zoom': target }],
+        { duration, easing: 'cubic-bezier(.2, .75, .25, 1)', fill: 'both' });
+      function complete() {
+        if (zoomTrack?.animation !== animation) return;
+        animation.cancel();
+        zoomTrack = undefined;
+      }
+      animation.onfinish = complete;
+      zoomTrack = { animation, complete };
+    }
+
+    zoom.addEventListener('pointerdown', event => {
+      dragStart = event.clientX;
+      dragging = false;
+    });
+    zoom.addEventListener('pointermove', event => {
+      if (dragStart !== undefined && Math.abs(event.clientX - dragStart) > 2) dragging = true;
+    });
+    function endDrag() {
+      dragStart = undefined;
+      dragging = false;
+    }
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    zoom.addEventListener('input', () => setZoom(zoom.value, dragging));
+    zoom.addEventListener('keydown', event => {
+      const steps = { ArrowLeft: -.1, ArrowDown: -.1, ArrowRight: .1, ArrowUp: .1, PageDown: -.5, PageUp: .5 };
+      if (!Object.hasOwn(steps, event.key)) return;
+      event.preventDefault();
+      setZoom(zoom.valueAsNumber + steps[event.key]);
+    });
+    document.querySelector('#zoom-out').addEventListener('click', () => setZoom(zoom.valueAsNumber - .25));
+    document.querySelector('#zoom-in').addEventListener('click', () => setZoom(zoom.valueAsNumber + .25));
+    document.querySelector('.zoom-reset').addEventListener('click', () => setZoom(1));
 
     const tideContext = document.querySelector('.tide-context');
     const tideTicks = [...document.querySelectorAll('.tide-ticks button')];
@@ -1239,6 +1369,7 @@
         label.textContent = reduceMotion.checked ? '即时' : `${motion[label.dataset.duration].duration} ms`;
       }
       if (reduceMotion.checked) {
+        zoomTrack?.complete();
         for (const slot of digitTracks.keys()) finishDigit(slot);
         if (pageScroll) {
           const { end } = pageScroll;
