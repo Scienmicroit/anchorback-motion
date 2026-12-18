@@ -138,6 +138,7 @@
   .entry > .source:hover { background: #eaf1ef; }
   #preview-anchor { border-color: transparent; background: transparent; }
   .menu-entry { width: 130px; margin-inline-start: auto; }
+  .menu-entry:has(.menu-panel:not([hidden])) { z-index: 10; }
   #menu-source { z-index: 6; }
   .menu-chevron { position: relative; width: 12px; height: 12px; }
   .menu-chevron span { position: absolute; top: 50%; translate: 0 -50%; width: 7px; height: 1.5px; border-radius: 1px; background: currentColor; }
@@ -276,6 +277,36 @@
   .reminder-panel h3 { font-size: 1rem; padding-right: 31px; }
   .reminder-panel p { margin: 8px 0 0; color: var(--muted); line-height: 1.55; font-size: .79rem; }
   .reminder-panel .close { top: 10px; right: 10px; width: 29px; height: 29px; color: var(--blue); background: #e9f1ee; border-color: var(--line); }
+  .integer-run {
+    display: inline-block; position: relative; width: var(--capacity, 2ch); white-space: nowrap;
+    font-variant-numeric: tabular-nums; font-kerning: none; letter-spacing: 0; text-align: right;
+  }
+  .integer-run .digit-face { right: auto; width: 1ch; text-align: center; }
+  .integer-run .digit-value { opacity: 0; }
+  .count-study { margin-top: 32px; scroll-margin-top: 20px; }
+  .count-head, .count-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .count-head h3 { margin: 0 0 5px; font-size: 1.18rem; }
+  .count-head p { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.6; }
+  .count-tools { gap: 10px; }
+  .count-align { display: flex; gap: 2px; padding: 3px; background: #e1e9e6; border-radius: 6px; }
+  .count-align button { font-size: .8rem; border: 0; border-radius: 4px; padding: 6px 10px; background: transparent; }
+  .count-align [aria-pressed="true"] { color: var(--blue); background: var(--white); box-shadow: 0 1px 3px #122d3b21; font-weight: 700; }
+  #count-play { background: var(--blue); color: white; border-color: var(--blue); min-width: 106px; }
+  #count-play:hover { background: #23566c; }
+  .count-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; margin-top: 15px; border: 1px solid var(--line); border-radius: 8px; background: var(--line); }
+  .count-case { position: relative; display: grid; justify-items: center; align-items: center; gap: 8px; padding: 18px 4px; background: var(--white); }
+  .count-case:first-child { border-radius: 7px 0 0 7px; }
+  .count-case:last-child { border-radius: 0 7px 7px 0; }
+  .count-case:hover, .count-case:focus-within { background: var(--foam); }
+  .count-case button { border: 0; background: transparent; padding: 0; color: #23675e; font: 600 .85rem/1.6 var(--mono); }
+  .count-case button::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .count-case output { font: 450 clamp(2rem, 4.8vw, 4.5rem)/1.45 system-ui, sans-serif; color: var(--blue); }
+  @media (max-width: 760px) {
+    .count-grid { grid-template-columns: 1fr; }
+    .count-case { grid-template-columns: 1fr 1fr; padding: 8px 4px; }
+    .count-case:first-child { border-radius: 7px 7px 0 0; }
+    .count-case:last-child { border-radius: 0 0 7px 7px; }
+  }
   .record-head { display: flex; gap: 10px; justify-content: space-between; align-items: baseline; margin: 24px 0 9px; }
   .record-head h3 { margin: 0; font-size: 1rem; }
   #menu-result { margin: 0; color: var(--muted); font: .78rem var(--mono); }
@@ -360,6 +391,7 @@
     <a href="#top" class="brand"><span class="brand-mark" aria-hidden="true"></span>Anchorback Motion</a>
     <nav aria-label="页面导航">
       <a class="nav-detail" href="#archive">观测记录</a>
+      <a class="nav-detail" href="#counts">采样计数</a>
       <a class="nav-detail" href="#walkthrough">操作指南</a>
       <a class="mode-link" href="demo.html">正常版</a>
     </nav>
@@ -448,7 +480,7 @@
           <div role="status" aria-atomic="true">
             <p>采样潮位</p>
             <strong><span id="tide-level">2.34</span><small> m</small></strong>
-            <p id="tide-delta">较前次 +<span>12</span> cm</p>
+            <p id="tide-delta">较前次 +<span class="integer-run">12</span> cm</p>
             <p id="first-sample" hidden>首次采样</p>
           </div>
           <div>
@@ -551,6 +583,45 @@
       <article class="record" data-kind="wind"><time datetime="07:30">07:30 · 风况</time><h3 tabindex="-1">灯塔露台</h3><p>东北风 4.2 m/s，近岸海面有轻浪。</p></article>
       <article class="record" data-kind="tide"><time datetime="07:20">07:20 · 潮位</time><h3 tabindex="-1">岩棚测线</h3><p>潮位 2.18 m，北侧岩棚仍有露出。</p></article>
     </div>
+
+    <section class="count-study" id="counts" aria-labelledby="count-title" tabindex="-1">
+      <div class="count-head">
+        <div>
+          <h3 id="count-title">采样计数 · 数位增减</h3>
+          <p>点击一组读数播放，再点可反向。切换对齐方式，观察 100 变为 10 时保留的两位。</p>
+        </div>
+        <div class="count-tools">
+          <div class="count-align" role="group" aria-label="计数对齐方式">
+            <button type="button" data-align="left" aria-pressed="false">左对齐</button>
+            <button type="button" data-align="center" aria-pressed="false">居中</button>
+            <button type="button" data-align="right" aria-pressed="true">右对齐</button>
+          </div>
+          <button class="action" id="count-play" type="button">全部播放</button>
+        </div>
+      </div>
+      <div class="count-grid">
+        <div class="count-case">
+          <button type="button" data-from="100" data-to="10">100 → 10</button>
+          <output class="integer-run" style="--capacity: 3ch" aria-atomic="true">100</output>
+        </div>
+        <div class="count-case">
+          <button type="button" data-from="100" data-to="99">100 → 99</button>
+          <output class="integer-run" style="--capacity: 3ch" aria-atomic="true">100</output>
+        </div>
+        <div class="count-case">
+          <button type="button" data-from="99" data-to="100">99 → 100</button>
+          <output class="integer-run" style="--capacity: 3ch" aria-atomic="true">99</output>
+        </div>
+        <div class="count-case">
+          <button type="button" data-from="67" data-to="1242">67 → 1242</button>
+          <output class="integer-run" style="--capacity: 4ch" aria-atomic="true">67</output>
+        </div>
+        <div class="count-case">
+          <button type="button" data-from="2346" data-to="3">2346 → 3</button>
+          <output class="integer-run" style="--capacity: 4ch" aria-atomic="true">2346</output>
+        </div>
+      </div>
+    </section>
   </section>
 
   <section class="guide-section" id="walkthrough" aria-labelledby="walkthrough-title" tabindex="-1">
@@ -559,6 +630,7 @@
     <ol class="route">
       <li><strong>拉近北岬灯塔</strong>拖动照片下方的滑块，观察倍率逐位滚动。切到「分档」，靠近标记时会自动吸附。方向键每次调整 0.1 倍或一档，点击倍率恢复全景。</li>
       <li><strong>切换采样时间</strong>点潮位曲线下的时间，比较 2.18、2.22 和 2.34 米。只有变化的数字滚动，数值增大时向上，减小时向下。</li>
+      <li><strong>对照数字增减位</strong>在<a href="#counts">采样计数</a>中播放五组读数。观察 100 → 10 时保留的 10 如何平移，再比较 67 → 1242 时两组数字的启动顺序。慢放版可先暂停再逐帧查看。</li>
       <li><strong>从入口出发，跟着入口回位</strong>打开北岬档案。收回前或收回途中点「移至复核栏」，观察外壳改向。也可以滚动页面或调整窗口大小。</li>
       <li><strong>让入口离开画面</strong>档案打开后，先隐藏入口再关闭，观察备用锚点。恢复入口并重新打开档案，依次隐藏入口和备用锚点，再关闭，观察窗口向中心缩小淡出。</li>
       <li><strong>比较嵌套与中断</strong>展开档案、潮位读数、原始采样。关潮位读数时，两个子层一起回位，档案留在原处。试试展开途中归档，或收回途中撤销。按 <kbd>Esc</kbd> 只收最上层。</li>
@@ -734,7 +806,7 @@
         ? last[i] + (current[i] - last[i]) * (value - last[i]) / (first[i] - last[i])
         : value;
       return curve.map(([ms, y, scale, opacity, blur]) => ({
-        offset: ms / digitDuration,
+        offset: ms / last[0],
         transform: `translateY(${-direction * channel(y, 1)}em) scale(${channel(scale, 2)})`,
         opacity: channel(opacity, 3),
         filter: `blur(${channel(blur, 4)}em)`
@@ -748,8 +820,21 @@
       clearTimeout(track.timer);
       for (const effect of [track.animation, ...track.effects]) effect.cancel();
       digitTracks.delete(slot);
+      if (slot.classList.contains('integer-run')) {
+        slot.replaceChildren(slot.querySelector('.digit-value').firstChild);
+        return;
+      }
       slot.classList.remove('is-rolling');
       for (const face of slot.querySelectorAll('.digit-face')) face.remove();
+    }
+
+    function sampleDigit(face, direction) {
+      const style = getComputedStyle(face);
+      const matrix = new DOMMatrixReadOnly(style.transform);
+      const em = parseFloat(style.fontSize);
+      return [
+        0, -direction * matrix.m42 / em, matrix.a, Number(style.opacity), (parseFloat(style.filter.slice(5)) || 0) / em
+      ];
     }
 
     function rollDigit(slot, next, direction, timing, clock) {
@@ -757,12 +842,7 @@
 
       const faces = new Map();
       for (const face of slot.querySelectorAll('.digit-face')) {
-        const style = getComputedStyle(face);
-        const matrix = new DOMMatrixReadOnly(style.transform);
-        const em = parseFloat(style.fontSize);
-        faces.set(face.dataset.digit, [
-          0, -direction * matrix.m42 / em, matrix.a, Number(style.opacity), parseFloat(style.filter.slice(5)) / em
-        ]);
+        faces.set(face.dataset.digit, sampleDigit(face, direction));
       }
       finishDigit(slot);
       if (!faces.size) faces.set(previous, null);
@@ -779,25 +859,141 @@
         const curve = digit === next ? digitIn : digitOut;
         return face.animate(digitFrames(curve, direction, current), timing);
       });
+      trackDigits(slot, animations, clock);
+    }
+
+    function trackDigits(slot, animations, clock) {
       const [animation, ...effects] = animations;
       function complete() {
-        if (digitTracks.get(slot)?.animation !== animation) return;
+        if (digitTracks.get(slot)?.animation !== animation || (paused && track.inspectable)) return;
         finishDigit(slot);
         if (!clock) updateInspector();
       }
       animation.onfinish = complete;
       const duration = Math.round(animation.effect.getComputedTiming().endTime);
-      const track = { animation, effects, duration, complete, clock };
+      const track = { animation, effects, duration, complete, clock, inspectable: slot.matches('.count-case output') };
       digitTracks.set(slot, track);
       if (!clock) pacePending(track);
+    }
+
+    // Integer runs use separate outgoing and incoming timelines. Coordinates are
+    // measured in tabular digit advances, including any unused alignment space.
+    const shiftProgress = [
+      [0, 0], [50, .09], [100, .30], [150, .52], [200, .69], [250, .80],
+      [300, .88], [350, .93], [400, .96], [500, .99], [600, 1]
+    ];
+    const exitCurve = digitOut.slice(0, -1);
+
+    function rollInteger(element, previous, next, direction, rate) {
+      const capacity = Math.max(previous.length, next.length, parseInt(element.style.getPropertyValue('--capacity')) || 0);
+      element.style.setProperty('--capacity', capacity + 'ch');
+      element.classList.add('integer-run');
+      const position = (text, index) => [index, capacity - text.length];
+      const left = ([index, gap]) => `calc(${index}ch + ${gap} * var(--align-space, 1ch))`;
+      const active = digitTracks.get(element);
+      if (active && active.animation.currentTime >= active.animation.effect.getComputedTiming().endTime) finishDigit(element);
+      const moving = digitTracks.has(element);
+      const before = moving ? Array.from(element.querySelectorAll('.digit-face'), face => {
+        const style = getComputedStyle(face);
+        const x = parseFloat(style.left) / parseFloat(style.width);
+        return { digit: face.dataset.digit, index: Number(face.dataset.index),
+          x: [x, 0], current: sampleDigit(face, direction) };
+      }) : Array.from(previous, (digit, index) => ({ digit, index, x: position(previous, index) }));
+      finishDigit(element);
+
+      // Match the prefix first, then the non-overlapping suffix. For equal
+      // lengths only identical digits at the same index can stay in place.
+      const retained = new Map();
+      const equal = previous.length === next.length;
+      if (equal) {
+        for (let i = 0; i < next.length; i++) if (previous[i] === next[i]) retained.set(i, i);
+      } else {
+        let i = 0;
+        const limit = Math.min(previous.length, next.length);
+        while (i < limit && previous[i] === next[i]) {
+          retained.set(i, i);
+          i++;
+        }
+        for (let j = 1; j <= limit - i && previous.at(-j) === next.at(-j); j++) {
+          retained.set(next.length - j, previous.length - j);
+        }
+      }
+
+      const plans = [];
+      function delay(order, count) {
+        if (count < 2) return 0;
+        const span = equal ? (count === 2 ? 7 : 10) * 1000 / 60 : count === 2 ? 120 : 160;
+        return order * span / (count - 1);
+      }
+      const align = { left: 0, center: .5, right: 1 }[getComputedStyle(element).textAlign] ?? 1;
+      const coordinate = ([index, gap]) => index + gap * align;
+      let order = 0;
+      for (let i = 0; i < next.length; i++) {
+        const digit = next[i], x = position(next, i);
+        const keep = retained.has(i);
+        // On reversal, reclaim the departing copy at this exact location.
+        const match = before.findIndex(old => keep ? old.index === retained.get(i)
+          : old.index === -1 && old.digit === digit && Math.abs(coordinate(old.x) - coordinate(x)) < .01);
+        const old = match < 0 ? null : before.splice(match, 1)[0];
+        const start = keep ? 0 : delay(order++, next.length - retained.size);
+        const current = old?.current;
+        const settled = keep && (!current || (current[2] === 1 && current[3] === 1 && current[1] === 0));
+        plans.push({ digit, index: i, x, from: old?.x, curve: settled ? null : digitIn,
+          current, start: moving ? 0 : start });
+      }
+      before.forEach(({ digit, x, current }, i) => {
+        if (current?.[3] === 0) return;
+        plans.push({ digit, index: -1, x, current, curve: exitCurve, start: moving ? 0 : delay(i, before.length) });
+      });
+
+      const value = document.createElement('span');
+      value.className = 'digit-value';
+      value.textContent = next;
+      element.replaceChildren(value);
+      const shifts = (from, to) => from && (from[0] !== to[0] || from[1] !== to[1]);
+      const end = Math.max(...plans.map(p =>
+        p.start + (p.curve ? p.curve.at(-1)[0] : shifts(p.from, p.x) ? digitDuration : 0)));
+      const animations = [];
+      for (const { digit, index, x, from, curve, current, start } of plans) {
+        const face = document.createElement('span');
+        face.className = 'digit-face';
+        face.dataset.digit = digit;
+        face.dataset.index = index;
+        face.setAttribute('aria-hidden', 'true');
+        face.style.left = left(x);
+        element.append(face);
+        function animate(frames, duration) {
+          animations.push(face.animate(frames, {
+            delay: start * rate, duration: duration * rate,
+            endDelay: (end - start - duration) * rate, fill: 'both'
+          }));
+        }
+        if (curve) animate(digitFrames(curve, direction, current), curve.at(-1)[0]);
+        if (shifts(from, x)) {
+          animate(shiftProgress.map(([ms, p]) => ({
+            offset: ms / digitDuration, left: left(from.map((v, k) => v + (x[k] - v) * p))
+          })), digitDuration);
+        }
+      }
+      if (animations.length) trackDigits(element, animations);
+      else element.textContent = next;
     }
 
     function rollNumber(element, next, clock = false) {
       const previous = element.textContent;
       if (previous === next) return;
-      if (reduceMotion.checked || previous.length !== next.length || !element.getClientRects().length) {
+      const integers = !clock && /^\d+$/.test(previous) && /^\d+$/.test(next);
+      if (reduceMotion.checked || !element.getClientRects().length || (!integers && previous.length !== next.length)) {
+        finishDigit(element);
         for (const slot of element.children) finishDigit(slot);
         element.textContent = next;
+        return;
+      }
+      const numeric = text => Number(text.replace(/[-:\s]/g, ''));
+      const direction = numeric(next) > numeric(previous) ? 1 : -1;
+      if (integers) {
+        rollInteger(element, previous, next, direction, slowdown);
+        updateInspector();
         return;
       }
       if (!element.children.length) {
@@ -813,8 +1009,6 @@
         }));
       }
       element.firstElementChild.textContent = next;
-      const numeric = text => Number(text.replace(/[-:\s]/g, ''));
-      const direction = numeric(next) > numeric(previous) ? 1 : -1;
       const changed = [];
       for (let index = 0; index < next.length; index++) {
         if (previous[index] !== next[index]) changed.push(index);
@@ -832,6 +1026,65 @@
       }
       if (!clock) updateInspector();
     }
+
+    const countPlay = document.querySelector('#count-play');
+    const counts = [...document.querySelectorAll('.count-case')].map(box => ({
+      button: box.querySelector('button'), output: box.querySelector('output')
+    }));
+    function atTarget({ button, output }) {
+      return output.textContent === button.dataset.to;
+    }
+    function updateCounts() {
+      countPlay.textContent = counts.every(atTarget) ? '全部反向' : '全部播放';
+      for (const item of counts) {
+        const { from, to } = item.button.dataset;
+        item.button.setAttribute('aria-label', atTarget(item) ? `从 ${to} 反向播放至 ${from}` : `从 ${from} 播放至 ${to}`);
+      }
+    }
+    for (const item of counts) {
+      item.button.addEventListener('click', () => {
+        const { from, to } = item.button.dataset;
+        rollNumber(item.output, atTarget(item) ? from : to);
+        updateCounts();
+      });
+    }
+    countPlay.addEventListener('click', () => {
+      const reverse = counts.every(atTarget);
+      const batch = [];
+      for (const item of counts) {
+        if (atTarget(item) !== reverse) continue;
+        const { button, output } = item;
+        rollNumber(output, reverse ? button.dataset.from : button.dataset.to);
+        const track = digitTracks.get(output);
+        if (track) batch.push(track);
+      }
+      // Keep the shorter samples on the same seekable timeline, holding
+      // their final values while the longest one finishes its rebound.
+      const duration = Math.max(0, ...batch.map(track => track.duration));
+      for (const track of batch) {
+        const hold = duration - track.duration;
+        if (!hold) continue;
+        for (const { effect } of [track.animation, ...track.effects]) {
+          effect.updateTiming({ endDelay: effect.getTiming().endDelay + hold });
+        }
+        track.duration = duration;
+        pacePending(track);
+      }
+      updateInspector();
+      updateCounts();
+    });
+    const alignButtons = document.querySelectorAll('[data-align]');
+    for (const button of alignButtons) {
+      button.addEventListener('click', () => {
+        const align = button.dataset.align;
+        for (const choice of alignButtons) choice.setAttribute('aria-pressed', choice === button);
+        for (const { output } of counts) {
+          output.style.textAlign = align;
+          output.style.setProperty('--align-space', { left: '0ch', center: '.5ch', right: '1ch' }[align]);
+        }
+      });
+    }
+    updateCounts();
 
     const photo = document.querySelector('.hero-view');
     const zoom = document.querySelector('#photo-zoom');
@@ -940,9 +1193,9 @@
         document.querySelector('#first-sample').hidden = index !== 0;
         if (index) {
           const difference = Math.round((Number(tick.dataset.level) - Number(tideTicks[index - 1].dataset.level)) * 100);
-          rollNumber(tideDelta.querySelector('span'), String(difference).padStart(2, '\u2007'));
+          rollNumber(tideDelta.querySelector('span'), String(difference));
         } else {
-          for (const slot of tideDelta.querySelectorAll('.digit-slot')) finishDigit(slot);
+          finishDigit(tideDelta.querySelector('span'));
         }
         tideDelta.hidden = index === 0;
       });
@@ -1120,8 +1373,8 @@
         if (inspector.next.getAttribute('aria-disabled') !== nextDisabled) inspector.next.setAttribute('aria-disabled', nextDisabled);
         const clock = inspector.clock;
         if (track && !reduceMotion.checked) {
-          const current = String(Math.floor(elapsed / frameStep)).padStart(2, '\u2007');
-          const total = String(track.duration / frameStep);
+          const total = String(Math.ceil(track.duration / frameStep));
+          const current = (elapsed >= track.duration ? total : String(Math.floor(elapsed / frameStep))).padStart(2, '\u2007');
           if (!clock.firstElementChild) {
             const counter = document.createElement('span');
             counter.textContent = current;
@@ -1165,7 +1418,7 @@
             const boundary = direction > 0 ? Math.floor(current) : Math.ceil(current);
             const next = Math.max(0, Math.min(pending.duration, (boundary + direction) * frameStep));
             for (const animation of [pending.animation, ...pending.effects]) animation.currentTime = next;
-            if (next === pending.duration) pending.animation.finish();
+            if (next === pending.duration && !pending.inspectable) pending.animation.finish();
           }
         }
         updateInspector();

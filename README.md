@@ -1,5 +1,7 @@
 # Anchorback Motion
 
+**简体中文** · [English](README.en.md)
+
 **「从哪来，回哪去」**
 
 A motion specification for overlays that open from a trigger and return to its latest visible position.
