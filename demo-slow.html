@@ -278,10 +278,19 @@
   .reminder-panel p { margin: 8px 0 0; color: var(--muted); line-height: 1.55; font-size: .79rem; }
   .reminder-panel .close { top: 10px; right: 10px; width: 29px; height: 29px; color: var(--blue); background: #e9f1ee; border-color: var(--line); }
   .integer-run {
-    display: inline-block; position: relative; width: var(--capacity, 2ch); white-space: nowrap;
+    display: inline-block; position: relative; width: max-content; white-space: nowrap;
     font-variant-numeric: tabular-nums; font-kerning: none; letter-spacing: 0; text-align: right;
   }
-  .integer-run .digit-face { right: auto; width: 1ch; text-align: center; }
+  /* Measure the rendered digits. The font's 1ch can differ from its tabular advance. */
+  .integer-run::before { content: attr(data-width-sample); display: block; height: 0; visibility: hidden; }
+  /* Animate the glyphs in the text layout layer to avoid rounding each one to a separate pixel grid. */
+  @property --digit-transform { syntax: "<transform-list>"; inherits: false; initial-value: translateY(0px) scale(1); }
+  @property --digit-opacity { syntax: "<number>"; inherits: false; initial-value: 1; }
+  @property --digit-blur { syntax: "<length>"; inherits: false; initial-value: 0px; }
+  .integer-run .digit-face {
+    right: auto; width: var(--digit-step); text-align: center;
+    transform: var(--digit-transform); opacity: var(--digit-opacity); filter: blur(var(--digit-blur));
+  }
   .integer-run .digit-value { opacity: 0; }
   .count-study { margin-top: 32px; scroll-margin-top: 20px; }
   .count-head, .count-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
@@ -300,7 +309,11 @@
   .count-case:hover, .count-case:focus-within { background: var(--foam); }
   .count-case button { border: 0; background: transparent; padding: 0; color: #23675e; font: 600 .85rem/1.6 var(--mono); }
   .count-case button::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-  .count-case output { font: 450 clamp(2rem, 4.8vw, 4.5rem)/1.45 system-ui, sans-serif; color: var(--blue); }
+  /* Longhands preserve the tabular digits and kerning set by .integer-run. */
+  .count-case output {
+    font-family: system-ui, sans-serif; font-size: clamp(2rem, 4.8vw, 4.5rem);
+    font-weight: 450; line-height: 1.45; color: var(--blue);
+  }
   @media (max-width: 760px) {
     .count-grid { grid-template-columns: 1fr; }
     .count-case { grid-template-columns: 1fr 1fr; padding: 8px 4px; }
@@ -480,7 +493,7 @@
           <div role="status" aria-atomic="true">
             <p>采样潮位</p>
             <strong><span id="tide-level">2.34</span><small> m</small></strong>
-            <p id="tide-delta">较前次 +<span class="integer-run">12</span> cm</p>
+            <p id="tide-delta">较前次 +<span class="integer-run" data-width-sample="00">12</span> cm</p>
             <p id="first-sample" hidden>首次采样</p>
           </div>
           <div>
@@ -602,23 +615,23 @@
       <div class="count-grid">
         <div class="count-case">
           <button type="button" data-from="100" data-to="10">100 → 10</button>
-          <output class="integer-run" style="--capacity: 3ch" aria-atomic="true">100</output>
+          <output class="integer-run" data-width-sample="000" aria-atomic="true">100</output>
         </div>
         <div class="count-case">
           <button type="button" data-from="100" data-to="99">100 → 99</button>
-          <output class="integer-run" style="--capacity: 3ch" aria-atomic="true">100</output>
+          <output class="integer-run" data-width-sample="000" aria-atomic="true">100</output>
         </div>
         <div class="count-case">
           <button type="button" data-from="99" data-to="100">99 → 100</button>
-          <output class="integer-run" style="--capacity: 3ch" aria-atomic="true">99</output>
+          <output class="integer-run" data-width-sample="000" aria-atomic="true">99</output>
         </div>
         <div class="count-case">
           <button type="button" data-from="67" data-to="1242">67 → 1242</button>
-          <output class="integer-run" style="--capacity: 4ch" aria-atomic="true">67</output>
+          <output class="integer-run" data-width-sample="0000" aria-atomic="true">67</output>
         </div>
         <div class="count-case">
           <button type="button" data-from="2346" data-to="3">2346 → 3</button>
-          <output class="integer-run" style="--capacity: 4ch" aria-atomic="true">2346</output>
+          <output class="integer-run" data-width-sample="0000" aria-atomic="true">2346</output>
         </div>
       </div>
     </section>
@@ -799,18 +812,22 @@
     ];
     const digitDuration = digitIn.at(-1)[0];
 
-    function digitFrames(curve, direction, current) {
+    function digitFrames(curve, direction, current, integer = false) {
       const first = curve[0], last = curve.at(-1);
       // Rebase each channel on its sampled value when a running digit changes again.
       const channel = (value, i) => current
         ? last[i] + (current[i] - last[i]) * (value - last[i]) / (first[i] - last[i])
         : value;
-      return curve.map(([ms, y, scale, opacity, blur]) => ({
-        offset: ms / last[0],
-        transform: `translateY(${-direction * channel(y, 1)}em) scale(${channel(scale, 2)})`,
-        opacity: channel(opacity, 3),
-        filter: `blur(${channel(blur, 4)}em)`
-      }));
+      return curve.map(([ms, y, scale, alpha, radius]) => {
+        const offset = ms / last[0];
+        const transform = `translateY(${-direction * channel(y, 1)}em) scale(${channel(scale, 2)})`;
+        const opacity = channel(alpha, 3);
+        const blur = `${channel(radius, 4)}em`;
+        if (integer && window.CSS?.registerProperty) {
+          return { offset, '--digit-transform': transform, '--digit-opacity': opacity, '--digit-blur': blur };
+        }
+        return { offset, transform, opacity, filter: `blur(${blur})` };
+      });
     }
     const digitTracks = new Map();
 
@@ -885,11 +902,12 @@
     const exitCurve = digitOut.slice(0, -1);
 
     function rollInteger(element, previous, next, direction, rate) {
-      const capacity = Math.max(previous.length, next.length, parseInt(element.style.getPropertyValue('--capacity')) || 0);
-      element.style.setProperty('--capacity', capacity + 'ch');
+      const capacity = Math.max(previous.length, next.length, element.dataset.widthSample?.length || 0);
+      element.dataset.widthSample = '0'.repeat(capacity);
+      element.style.setProperty('--digit-step', 100 / capacity + '%');
       element.classList.add('integer-run');
       const position = (text, index) => [index, capacity - text.length];
-      const left = ([index, gap]) => `calc(${index}ch + ${gap} * var(--align-space, 1ch))`;
+      const left = ([index, gap]) => `calc((${index} + ${gap} * var(--align-factor, 1)) * var(--digit-step))`;
       const active = digitTracks.get(element);
       if (active && active.animation.currentTime >= active.animation.effect.getComputedTiming().endTime) finishDigit(element);
       const moving = digitTracks.has(element);
@@ -968,7 +986,7 @@
             endDelay: (end - start - duration) * rate, fill: 'both'
           }));
         }
-        if (curve) animate(digitFrames(curve, direction, current), curve.at(-1)[0]);
+        if (curve) animate(digitFrames(curve, direction, current, true), curve.at(-1)[0]);
         if (shifts(from, x)) {
           animate(shiftProgress.map(([ms, p]) => ({
             offset: ms / digitDuration, left: left(from.map((v, k) => v + (x[k] - v) * p))
@@ -1080,7 +1098,7 @@
         for (const choice of alignButtons) choice.setAttribute('aria-pressed', choice === button);
         for (const { output } of counts) {
           output.style.textAlign = align;
-          output.style.setProperty('--align-space', { left: '0ch', center: '.5ch', right: '1ch' }[align]);
+          output.style.setProperty('--align-factor', { left: 0, center: .5, right: 1 }[align]);
         }
       });
     }
