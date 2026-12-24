@@ -4,49 +4,71 @@
 
 **Back to where it came from.** · 「从哪来，回哪去」
 
-Anchorback Motion is a motion specification for dialogs, dropdown menus, drawers, and collapsible panels that your app displays on the same page. Each overlay opens from the control that triggered it or from a related anchor. If the trigger moves, the overlay returns to its latest visible position when it closes. The app then restores the trigger and moves focus to the appropriate control.
+Anchorback Motion is an open-source motion specification for the web. A dialog opens from the button that triggered it. Even if the button moves, the dialog returns to its latest position and gives it keyboard focus.
 
-This repository includes the specification, motion parameters, and two standalone HTML demos that work offline.
+[Interactive site](https://scienmicroit.github.io/anchorback-motion/?lang=en) · [Live demo](https://scienmicroit.github.io/anchorback-motion/demo.html) · [30× slower](https://scienmicroit.github.io/anchorback-motion/demo-slow.html) · [Specification](docs/ui-interaction/README.md) · [Checklist](docs/ui-interaction/porting.md)
 
-## Run the demos
+[![Anchorback Motion homepage. Open the interactive introduction.](docs/media/overview-en.png)](https://scienmicroit.github.io/anchorback-motion/?lang=en)
 
-On GitHub, choose **Code → Download ZIP** and extract the archive. You can also clone the repository with Git.
+## Try the rule while you read it
+
+On the [project site](https://scienmicroit.github.io/anchorback-motion/?lang=en), choose **Read the spec**. Select **Pin the trigger to the header**, then press `Esc`. Watch the reader return to the header. Keyboard focus follows it there. Open it again to move the button back.
+
+Switch between **Open** and **Return** under [The timing of a return](https://scienmicroit.github.io/anchorback-motion/?lang=en#timing). The dot traces each easing curve in real time. Only the hundreds digit rolls as the duration changes. Turn on **Reduce motion** and try the reader again. It closes immediately and still restores focus.
+
+<details>
+<summary>Watch a slow recording of the reader returning to the header</summary>
+
+![The reader opens from the body of the page and returns to the button in the header.](docs/media/reader.gif)
+
+</details>
+
+## Use it in an existing project
+
+The specification covers dialogs, menus, drawers and collapsible panels that an application renders on the same page. It also covers numeric changes, switches and sliders. Keep your components and styling. The rules, JSON tokens and plain HTML examples require no runtime dependencies. Leave browser and system controls to the platform.
 
 ```sh
 git clone https://github.com/Scienmicroit/anchorback-motion.git
 cd anchorback-motion
 ```
 
-Open either HTML file directly in your browser. No installation or local server is required. Keep both files in the same directory so you can switch between them using the link in the upper-right corner.
+You can also [download the source](https://github.com/Scienmicroit/anchorback-motion/archive/refs/heads/main.zip) and unzip it. Copy [`docs/ui-interaction/`](docs/ui-interaction/) into your project. Start with one existing overlay.
 
-- [Normal speed · `demo.html`](demo.html) — Overlays open in 400 ms and close in 300 ms.
-- [30× slow motion · `demo-slow.html`](demo-slow.html) — Overlays open in 12 seconds and close in 9 seconds. Select **暂停** (Pause) before opening or closing an overlay. Use **上一帧** (Previous frame) and **下一帧** (Next frame) to inspect the transition.
+1. **Identify the trigger.** For each click, shortcut or automatic event, choose a source, a nearby fallback anchor and a focus destination. Save the identity of the trigger so you can find it again after a layout change. [Triggers and return behavior](docs/ui-interaction/patterns.md)
+2. **Match the first frame.** Start with the trigger’s position, size and outline. Fade out its label. Hide and disable the original button while a dialog is open. Keep a dropdown trigger available so it can close the menu. [Opening and return rules](docs/ui-interaction/motion.md)
+3. **Measure again on close.** If the trigger moves during the return, redirect the animation from its current frame using the remaining time. Use the fallback if the trigger disappears. If neither is visible, shrink the window toward its center and fade out. [Motion tokens](docs/ui-interaction/tokens.json)
+4. **Handle dismissal and focus.** `Esc` closes the top layer. Keep the page locked until a modal finishes returning. When an outside click or `Tab` dismisses a menu, preserve focus on the new target. [Dismissal by input method](docs/ui-interaction/patterns.md#pat-002--按输入方式确定关闭范围)
+5. **Check the handoff.** Compare the first frame, an interrupted frame, the final animated frame and the first static frame. Repeat with reduced motion and check that the trigger, focus and background interaction recover together. [Acceptance checklist](docs/ui-interaction/porting.md)
 
-### What to try
+| Motion | Duration | What to look for |
+| --- | ---: | --- |
+| Open | 400 ms | `cubic-bezier(.34, 1.2, .64, 1)`. The backdrop settles first. |
+| Return | 300 ms | `ease-out`. A moving target keeps the original deadline. |
+| Numeric change | 600 ms per digit | Changing digits start in sequence, blur briefly and settle. |
+| Switch in the demos | 200 ms | The thumb slides as ✓ and × fade in and out. |
 
-The demos use Chinese labels. The steps below include the exact labels so you can find each control.
+### Instructions for an AI coding assistant
 
-| Scenario | Steps and expected behavior |
+Add this paragraph to your project's `AGENTS.md`. See the [example in this repository](AGENTS.md).
+
+> Before changing an in-page overlay, read `docs/ui-interaction/README.md`. Identify the trigger, a visible fallback anchor and the focus destination. Keep the existing styling. Apply the rules for opening, returning, handling interruptions and reducing motion. Check each item in `docs/ui-interaction/porting.md` and report what you verified and what remains untested.
+
+## Inspect the full examples
+
+Open [`demo.html`](demo.html) or [`demo-slow.html`](demo-slow.html) directly in a browser. Both work offline. Keep them together to switch between them. The slow demo opens in 12 seconds and returns in 9. Select **暂停** (pause) before an action, then use **上一帧** (previous frame) or **下一帧** (next frame). The demos and detailed reference documents are in Chinese.
+
+[![Five recorded digit-count changes. Open the interactive examples.](docs/media/digits.gif)](https://scienmicroit.github.io/anchorback-motion/demo.html#counts)
+
+Under [digit-count changes](https://scienmicroit.github.io/anchorback-motion/demo-slow.html#counts), select **全部播放** (play all) twice to see both directions. Compare left, center and right alignment. Watch the retained digits in `100 → 10` and the new ones in `67 → 1242`. Spacing and baseline should stay fixed as the last frame gives way to static text.
+
+| Try | Steps and expected result |
 | --- | --- |
-| Continuous and stepped zoom | Drag the slider below the photo and watch the zoom readout roll with each change. Select **分档** (Stepped) in the upper-left corner of the photo. The slider snaps as it approaches each of the five marked stops. Use the arrow keys to move one stop at a time, or click the zoom readout to reset it. |
-| Rolling digits | Select 07:20, 07:30, and 07:40 below the tide chart. As the tide rises from 2.18 m to 2.34 m, the changing digits roll up. Select the times in reverse order to see them roll down. In the slow demo, pause at 07:40 and select 07:30. Step through the 43 frames of 2.34 → 2.22 to see the first digit start slightly ahead of the second. Each digit blurs, changes, and settles with a slight bounce. |
-| Moving the trigger during a return | In the slow demo, select **打开北岬档案** (Open the North Cape archive), then **移至复核栏** (Move to review) and **归档** (File away). While the panel is closing, select **移至现场栏** (Move to field). The panel changes course from its current position and lands on the relocated trigger. |
-| Closing nested overlays from the middle | Select **打开北岬档案** (Open the North Cape archive), **查看潮位读数** (View tide readings), then **查看原始采样** (View raw samples). Use the close button in the upper-right corner of the **潮位读数** (Tide readings) panel. Both child panels return together to **查看潮位读数**. The archive stays in place. |
-| Hidden trigger | Open the archive, select **暂时隐藏档案入口** (Hide the archive trigger), and close the panel. It returns to the fallback anchor. Restore the trigger and repeat, this time also selecting **再隐藏备用锚点** (Hide the fallback anchor too) before closing. The panel shrinks toward its center and fades out over 300 ms at normal speed or 9 seconds in slow motion. |
-| Menu and photo preview | Open **筛选记录** (Filter records). Try pressing `Tab`, clicking outside, and selecting an item. Check which overlay closes and where focus goes each time. Select **查看原图** (View full-size photo). The background finishes dimming before the dialog finishes opening. The page becomes interactive again once the dialog has returned to its trigger. |
-| Reduced motion | Turn on **减少动效** (Reduce motion) in the archive controls. Repeat the opening, closing, and nested dismissal steps. Each interaction reaches its final state immediately and moves focus to the same destination as before. |
+| [Moving trigger](https://scienmicroit.github.io/anchorback-motion/demo-slow.html#archive) | Open **打开北岬档案**, select **移至复核栏** (move to review), then **归档** (file). During the return, select **移至现场栏** (move to field). The panel turns and arrives on time. |
+| [Nested panels](https://scienmicroit.github.io/anchorback-motion/demo.html#archive) | Open **打开北岬档案**, **查看潮位读数** (tide readings), then **查看原始采样** (raw samples). Close the middle panel. Both inner panels return to its trigger together while the parent stays open. |
+| Missing anchors | Use **暂时隐藏档案入口** to hide the trigger. Repeat with the fallback hidden too. Compare the return to a fallback with the centered shrink and fade. |
+| Menu and preview | Open **筛选记录** (filter records). Try `Tab`, an outside click and an item selection. Open **查看原图** (full image) to check when the background locks and unlocks. |
+| Slider | Drag the zoom slider below the photo. Select **分档** (stepped). The five stops are marked. Travel 70% of an interval to snap to the next stop. Arrow keys move one step. Select the zoom value to reset. |
+| Staggered digits | Switch from 07:40 to 07:30 to change 2.34 to 2.22. The tenths digit blurs by frame 6, the hundredths change at frame 13 and both settle by frame 43. |
+| Reduced motion | Enable **减少动效** at the archive desk. Close nested panels again and check that focus moves once, immediately. |
 
-## Use Anchorback Motion in your project
-
-The specification and acceptance checklist linked below are in Simplified Chinese.
-
-1. **Choose the overlays to adapt.** Start with an existing dialog, menu, drawer, or panel. For each way it can open, including clicks, keyboard shortcuts, and automatic events, identify the trigger or a visible related anchor. Leave browser and operating system controls to the platform. [Triggers and return behavior](docs/ui-interaction/patterns.md)
-2. **Track the trigger and animate the overlay.** Match the first frame to the trigger’s position and size. Measure the same trigger again when closing. If it is no longer visible, use a visible fallback anchor in the same area. Use the default opening and closing durations of 400 ms and 300 ms with their respective easing curves. [Motion specification](docs/ui-interaction/motion.md) · [Motion parameters](docs/ui-interaction/tokens.json)
-3. **Define dismissal and focus behavior.** Decide which layers close and where focus moves on `Esc`, outside clicks, `Tab`, and menu selection. Keep the background locked until a modal finishes returning. With reduced motion enabled, apply the final state immediately, restore the trigger, and move focus as usual. [Dismissal rules by input method](docs/ui-interaction/patterns.md#pat-002--按输入方式确定关闭范围)
-4. **Run the acceptance checks.** Cover moving triggers, fallback anchors, interrupted transitions, nested dismissal, and reduced motion. Use the slow demo to compare the first frame, the frame where direction changes, and the final frame. [Acceptance checklist](docs/ui-interaction/porting.md)
-
-### Instructions for AI coding assistants
-
-Copy `docs/ui-interaction/` into your project and add the following paragraph to its existing `AGENTS.md`. This keeps the specification and motion parameters alongside your project code. [Specification overview](docs/ui-interaction/README.md) · [Example instructions](AGENTS.md)
-
-> Before changing an overlay that the app displays on the same page, read `docs/ui-interaction/README.md`. Identify its trigger, a visible fallback anchor, and the control that should receive focus when the overlay closes. Follow the specification for opening, closing, and reduced motion. Before delivery, check each item in `docs/ui-interaction/porting.md`.
+[MIT License](LICENSE) · [Site source](index.html) · [Motion rules](docs/ui-interaction/motion.md)
