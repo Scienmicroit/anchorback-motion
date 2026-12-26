@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#faf9f6">
 <link rel="icon" href="site/mark.svg">
 <link rel="stylesheet" href="site/style.css">
+<script src="site/numbers.js" defer></script>
 <script src="site/motion.js" defer></script>
 </head>
 <body>
@@ -20,7 +21,18 @@
 <header>
  <div class="wrap bar">
   <a href="#home" class="brand"><img src="site/mark.svg" width="40" height="40" alt="">Anchorback Motion</a>
-  <nav><a href="#timing" data-en="Timing">动效原理</a><a href="#start" data-en="Get started">快速接入</a><a href="#samples" data-en="Examples">完整示例</a></nav>
+  <nav>
+   <a href="#timing" data-en="Timing">动效原理</a><a href="#start" data-en="Get started">快速接入</a>
+   <div class="toc">
+    <button id="contents" aria-haspopup="menu" aria-expanded="false" aria-controls="chapters"><span data-en="Contents">目录</span><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5 8 10.5 13 5.5"/></svg></button>
+    <div class="sheet" id="chapters" hidden><div role="menu" aria-labelledby="contents">
+     <a role="menuitem" tabindex="-1" href="#home" data-en="Introduction">项目介绍</a>
+     <a role="menuitem" tabindex="-1" href="#timing" data-en="Timing and easing">开合的节奏</a>
+     <a role="menuitem" tabindex="-1" href="#numbers" data-en="Changing digits">数字的交接</a>
+     <a role="menuitem" tabindex="-1" href="#start" data-en="Get started">快速接入</a>
+    </div></div>
+   </div>
+  </nav>
   <div class="utilities">
    <span id="dock"></span>
    <a id="lang" href="?lang=en" lang="en">EN</a>
@@ -34,7 +46,7 @@
    <div class="eyebrow"><i></i><span data-en="Open-source motion spec">开源交互动效规范</span><span class="version">v1.0.6</span></div>
    <h1 id="name">Anchorback<br><em>Motion</em><span class="dot">.</span></h1>
    <h2 class="tagline" data-en="Back to where it came from.">从哪来，回哪去。</h2>
-   <p data-en="A motion specification for the web. Open a panel from its trigger, move the trigger, and watch the panel find its way back.">让弹窗、菜单和面板从触发它们的按钮展开。试着移动按钮，再看窗口如何回到它的新位置。</p>
+   <p data-en="A motion specification for the web. Dialogs, menus and panels return to their triggers, even when the layout changes.">弹窗、菜单和面板从触发它们的控件展开。即使页面布局改变，它们也能找到原来的入口。</p>
    <div class="hero-actions">
     <span id="origin"><button class="button primary" id="read" aria-haspopup="dialog" aria-controls="spec" aria-expanded="false"><svg class="icon"><use href="#book"/></svg><span data-en="Read the spec">阅读规范</span></button></span>
     <a class="button outline" href="#start" data-en="Get started">快速接入</a>
@@ -60,7 +72,7 @@
       <button aria-pressed="true" id="open-phase" data-en="Open">展开</button>
       <button aria-pressed="false" id="close-phase" data-en="Return">收回</button>
      </div>
-     <div class="duration" aria-live="polite" aria-atomic="true"><span class="value">400 ms</span><span aria-hidden="true"><span id="digit">4</span>00<small>ms</small></span></div>
+     <div class="duration" aria-live="polite" aria-atomic="true"><span id="duration" data-width-sample="000" class="integer-run">400</span><small>ms</small></div>
      <p id="description" data-en="The first frame matches the trigger. The panel grows into place, with a gentle overshoot. Its backdrop settles before the panel does.">首帧贴合入口的大小与轮廓。浮层从这里展开，轻微越过终点后回稳。弹窗的背景会提前完成调暗。</p>
      <p id="return-description" hidden data-en="The panel starts fast and slows as it reaches the trigger. If the trigger moves again, the panel changes course in the remaining time.">收回时先快后慢。即使入口在途中再次移动，浮层也会从当前画面改向，在剩余时间内抵达新位置。</p>
     </div>
@@ -73,16 +85,41 @@
       <g id="time"><circle id="ball" r="10" cx="10" cy="224" fill="var(--ink)" stroke="var(--paper)" stroke-width="3"/></g>
      </svg>
      <figcaption><code id="easing">cubic-bezier(.34, 1.2, .64, 1)</code><button id="run-curve"><svg class="icon"><use href="#play"/></svg><span data-en="Play">播放曲线</span></button></figcaption>
+     <div class="scrub">
+      <label for="progress" data-en="Playhead">时间点</label>
+      <span class="rail"><input type="range" min="0" max="400" value="0" id="progress"><i></i></span>
+      <span class="meter"><span class="integer-run" data-width-sample="000" id="elapsed">0</span> ms</span>
+     </div>
+     <div class="scrub">
+      <label for="speed" data-en="Speed">倍速</label>
+      <span class="rail">
+       <input type="range" min="1" max="4" value="4" id="speed"><i></i>
+       <span class="marks" aria-hidden="true"><span>0.25×</span><span>0.5×</span><span>0.75×</span><span>1×</span></span>
+      </span>
+      <span class="meter"><span id="rate">1.00</span>×</span>
+     </div>
     </figure>
    </div>
   </div>
  </section>
+ <section class="wrap numbers" id="numbers" tabindex="-1">
+  <div class="split">
+   <h2 data-en="Changing digits">数字的交接</h2>
+   <p data-en="Only changing digits roll. The value sets the direction, and a brief blur softens the handoff. Select a number to read the transition in either direction.">数值增大时向上滚，减小时向下滚。变化的位依次虚化、回稳，保留的位只需让出空间。点击下方读数，正反两向都能看清。</p>
+  </div>
+  <div class="examples">
+   <button data-from="100" data-to="10"><span class="pair">100 ⇄ 10</span><span class="integer-run" data-width-sample="000">100</span><span data-en="Keep the leading 10">保留开头的 10</span></button>
+   <button data-from="99" data-to="100"><span class="pair">99 ⇄ 100</span><span class="integer-run" data-width-sample="000">99</span><span data-en="Carry and borrow">进位与退位</span></button>
+   <button data-from="67" data-to="1242"><span class="pair">67 ⇄ 1242</span><span class="integer-run" data-width-sample="0000">67</span><span data-en="Stagger new digits">新增位依次出现</span></button>
+   <button data-from="2346" data-to="3"><span class="pair">2346 ⇄ 3</span><span class="integer-run" data-width-sample="0000">2346</span><span data-en="Match by position">按位置识别数字</span></button>
+  </div>
+ </section>
  <section class="wrap split start" id="start" tabindex="-1">
-  <div><h2 data-en="Use it in your project">快速接入</h2>
+  <div><h2 tabindex="-1" data-en="Use it in your project">快速接入</h2>
    <p data-en="Keep your components and styling. Copy the specification into your project, then apply its rules to one existing overlay.">保留现有组件和视觉风格。把规范放进项目，从一个已有的弹窗或菜单开始。</p>
    <div class="refs">
     <a href="https://github.com/Scienmicroit/anchorback-motion/blob/main/docs/ui-interaction/tokens.json" data-en="Motion tokens">动效参数</a>
-    <a href="https://github.com/Scienmicroit/anchorback-motion/blob/main/docs/ui-interaction/porting.md" data-en="Checklist">验收清单</a>
+    <button class="button primary" id="check" aria-expanded="false" aria-controls="checklist" data-en="Review setup">核对接入步骤</button>
    </div>
   </div>
   <div class="steps">
@@ -94,33 +131,59 @@
    <button class="copy-prompt" data-copy="prompt"><svg class="icon"><use href="#copy"/></svg><span role="status" data-en="Copy instructions for AGENTS.md">复制 AGENTS.md 指令</span></button>
   </div>
  </section>
- <section id="samples" class="band" tabindex="-1">
-  <div class="wrap split samples">
-   <div><h2 data-en="See it frame by frame">逐帧看清每次交接</h2>
-    <p data-en="Try the standalone examples. Move an open panel’s trigger, dismiss nested layers, drag a stepped slider, or inspect how digits roll from 67 to 1242. The demos use Chinese labels.">在完整示例里移动浮层入口、收起嵌套面板、拖动分档滑块，或逐帧观察 67 变成 1242 时新旧数字如何交接。</p>
-    <div class="hero-actions"><a class="button primary" href="demo.html" data-en="Normal speed">正常版</a><a class="button outline" href="demo-slow.html" data-en="30× slow motion">30 倍慢放</a></div>
-   </div>
-   <a class="sample-image" href="demo.html#counts"><img src="docs/media/digits.png" width="1232" height="163" loading="lazy" alt="数字增减位演示" data-alt="Changing digit counts"></a>
-  </div>
- </section>
 </main>
 <footer class="wrap"><a class="brand" href="#home"><img src="site/mark.svg" alt="" width="32" height="32">Anchorback Motion</a><a href="https://github.com/Scienmicroit/anchorback-motion/blob/main/LICENSE">MIT License</a><a href="https://github.com/Scienmicroit/anchorback-motion">GitHub</a></footer>
+<aside id="checklist" class="sheet" hidden aria-labelledby="audit">
+ <article>
+  <div class="sheet-top"><h3 id="audit" data-en="Before you ship">接入自查</h3><button class="dismiss" aria-label="收起自查" data-label="Close checklist">×</button></div>
+  <p data-en="Keep this list open while you read.">对照接入说明逐项勾选，可边看边核对。</p>
+  <label><input type="checkbox"><span data-en="The overlay finds its trigger after a layout change.">入口移动后，浮层回到新位置。</span></label>
+  <label><input type="checkbox"><span data-en="Esc closes one layer and restores focus.">按 Esc 只关一层，焦点正确归还。</span></label>
+  <label><input type="checkbox"><span data-en="Reduced motion skips the transition and unlocks the page.">减少动效时立即回位并解锁页面。</span></label>
+  <a href="https://github.com/Scienmicroit/anchorback-motion/blob/main/docs/ui-interaction/porting.md" data-en="Full checklist on GitHub">完整验收清单</a>
+ </article>
+</aside>
 <dialog id="spec" aria-labelledby="chapter" aria-modal="true">
  <div class="shade"></div>
- <div class="sheet">
+ <div class="sheet" id="reader" hidden>
   <article>
    <div class="sheet-top"><span class="eyebrow"><i></i><span data-en="Motion specification">动效规范</span></span>
     <button id="close" aria-label="收回规范" data-label="Close specification" autofocus><svg class="icon" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
    </div>
    <h2 id="chapter" data-en="Back to its trigger">从哪来，回哪去。</h2>
-   <p data-en="This reader opened from the button you selected. Pin it to the header, then close this window. It will return to the button’s new position.">这个窗口从「阅读规范」按钮展开。把按钮固定到页首，再按 Esc 或点击右上角关闭，看看它会回到哪里。</p>
+   <p data-en="A dialog borrows its button’s shape and label. Once open, it leaves no second button behind. It measures the trigger again before it closes.">弹窗接过按钮的轮廓和文字。窗口展开后，原位不再显示按钮。关闭前，窗口重新测量入口的位置。</p>
    <button class="button primary" id="pin" aria-pressed="false" data-en="Pin the trigger to the header">将入口固定到页首</button>
    <hr>
-   <h3 data-en="When the trigger moves">入口移动时</h3>
-   <p data-en="Measure again during the return. If the trigger disappears, use a nearby fallback. If both are gone, shrink and fade in place.">回位途中重新测量入口。找不到入口时使用同一区域的备用锚点。两者都不可见时，窗口向中心缩小并淡出。</p>
-   <h3 data-en="When panels are nested">多层浮层同时关闭时</h3>
-   <p data-en="The current layer and its descendants return to the same trigger together. Ancestors stay open. Esc closes only the top layer.">当前层及其子层一起回到当前层的入口，所有父层原地不动。按 Esc 只关闭最上层。</p>
-   <a class="full-spec" href="https://github.com/Scienmicroit/anchorback-motion/blob/main/docs/ui-interaction/motion.md" data-en="Read the full specification on GitHub">在 GitHub 阅读完整规范</a>
+   <h3 data-en="If the trigger moves">入口移动时</h3>
+   <p data-en="Change course without restarting the return. If the trigger is gone, use a nearby fallback. If both disappear, shrink and fade in place.">收回中途也能改向，剩余时间不变。如果入口消失，优先回到同一区域的备用锚点。两者都不可见时，窗口原地缩小并淡出。</p>
+   <h3 data-en="Nested panels">多层浮层</h3>
+   <p data-en="A panel and its children share one destination. Any panels above them in the hierarchy stay in place.">关闭某一层时，它和它的子层一起回到这一层的入口，所有父层保持原位。</p>
+   <div class="reading-links">
+    <button class="button primary" id="scope" aria-controls="scopes" aria-expanded="false" data-en="Dismissal rules">查看关闭范围</button>
+    <a class="full-spec" href="https://github.com/Scienmicroit/anchorback-motion/blob/main/docs/ui-interaction/motion.md" data-en="Full specification">完整规范</a>
+   </div>
+  </article>
+ </div>
+ <div class="shade" hidden></div>
+ <div class="sheet" id="scopes" hidden>
+  <article>
+   <div class="sheet-top"><h2 id="scope-title" data-en="Dismissal rules">关闭范围</h2><button class="dismiss" aria-label="返回规范" data-label="Back to the specification">×</button></div>
+   <h3 data-en="Menus">下拉菜单</h3>
+   <p data-en="Select an item, click outside or tab away to dismiss a menu. The trigger remains available throughout.">选中菜单项、点击外部或用 Tab 离开时，只收起当前菜单。原位按钮始终可用。</p>
+   <h3 data-en="Dialogs and panels">弹窗与面板</h3>
+   <p data-en="Outside clicks leave panels open. A modal also locks the page until it finishes returning.">点击外部不关闭窗口。非模态面板可留在一旁，模态弹窗则锁定背景，直到回位完成。</p>
+   <button class="button primary" id="keys" aria-controls="keyboard" aria-expanded="false" data-en="Keyboard and focus">键盘与焦点</button>
+  </article>
+ </div>
+ <div class="shade" hidden></div>
+ <div class="sheet" id="keyboard" hidden>
+  <article>
+   <div class="sheet-top"><h2 id="key-title" data-en="Keyboard and focus">键盘与焦点</h2><button class="dismiss" aria-label="返回关闭范围" data-label="Back to dismissal rules">×</button></div>
+   <h3>Esc</h3>
+   <p data-en="Close just the top layer. Focus returns to the button that opened it.">只关闭最上层，焦点交还给打开这一层的按钮。</p>
+   <h3>Tab / Shift + Tab</h3>
+   <p data-en="Focus stays inside a dialog. Leaving a menu preserves the new destination. A non-modal panel can stay open without focus.">焦点在模态弹窗内循环。离开菜单后，焦点留在新目标上。离开非模态面板后，面板依然打开。</p>
+   <div class="reading-links"><button id="back" class="button primary" data-en="Back to the specification">返回规范正文</button><button id="done" data-en="Finish reading">结束阅读</button></div>
   </article>
  </div>
 </dialog>

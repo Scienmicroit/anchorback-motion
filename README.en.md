@@ -6,7 +6,7 @@
 
 Anchorback Motion is an open-source motion specification for the web. A dialog opens from the button that triggered it. Even if the button moves, the dialog returns to its latest position and gives it keyboard focus.
 
-[Interactive site](https://scienmicroit.github.io/anchorback-motion/?lang=en) · [Live demo](https://scienmicroit.github.io/anchorback-motion/demo.html) · [30× slower](https://scienmicroit.github.io/anchorback-motion/demo-slow.html) · [Specification](docs/ui-interaction/README.md) · [Checklist](docs/ui-interaction/porting.md)
+[Interactive site](https://scienmicroit.github.io/anchorback-motion/?lang=en) · [Timing curves](https://scienmicroit.github.io/anchorback-motion/?lang=en#timing) · [Changing digits](https://scienmicroit.github.io/anchorback-motion/?lang=en#numbers) · [Specification](docs/ui-interaction/README.md) · [Checklist](docs/ui-interaction/porting.md)
 
 [![Anchorback Motion homepage. Open the interactive introduction.](docs/media/overview-en.png)](https://scienmicroit.github.io/anchorback-motion/?lang=en)
 
@@ -14,18 +14,26 @@ Anchorback Motion is an open-source motion specification for the web. A dialog o
 
 On the [project site](https://scienmicroit.github.io/anchorback-motion/?lang=en), choose **Read the spec**. Select **Pin the trigger to the header**, then press `Esc`. Watch the reader return to the header. Keyboard focus follows it there. Open it again to move the button back.
 
-Switch between **Open** and **Return** under [The timing of a return](https://scienmicroit.github.io/anchorback-motion/?lang=en#timing). The dot traces each easing curve in real time. Only the hundreds digit rolls as the duration changes. Turn on **Reduce motion** and try the reader again. It closes immediately and still restores focus.
+[![Slow recording of the reader opening from the page and returning to the header](docs/media/reader.gif)](https://scienmicroit.github.io/anchorback-motion/?lang=en)
 
-<details>
-<summary>Watch a slow recording of the reader returning to the header</summary>
+Open **Dismissal rules**, then **Keyboard and focus**. Press `Esc` to go back one level. Choose **Back to the specification** to close both inner panels together, or **Finish reading** to return the entire stack to the original trigger.
 
-![The reader opens from the body of the page and returns to the button in the header.](docs/media/reader.gif)
+## Explore the site
 
-</details>
+- Use **Contents** to navigate to [Timing and easing](https://scienmicroit.github.io/anchorback-motion/?lang=en#timing). Arrow keys select a section. Press `Esc` or click outside to close the menu.
+- Switch between **Open** and **Return**. Drag the playhead to inspect a point in time. Select 0.25× and replay the curve to see the overshoot settle. Speed applies only to the curve.
+- Turn on **Reduce motion** and open the reader again. Focus still returns and the background unlocks when the reader closes.
+- Under [Get started](https://scienmicroit.github.io/anchorback-motion/?lang=en#start), open **Review setup**. Check off items while reading. Scroll the trigger out of view before closing the panel to see how the return adapts.
+
+### Changing digits
+
+[![Recorded on the site, showing how digits move, carry, appear and disappear in both directions](docs/media/digits.gif)](https://scienmicroit.github.io/anchorback-motion/?lang=en#numbers)
+
+Select any number under [Changing digits](https://scienmicroit.github.io/anchorback-motion/?lang=en#numbers), then select it again to reverse the transition. Compare `100 ⇄ 10`, which keeps the leading digits, with `99 ⇄ 100`, where the incoming and outgoing digits stagger independently. The final handoff preserves spacing and baseline.
 
 ## Use it in an existing project
 
-The specification covers dialogs, menus, drawers and collapsible panels that an application renders on the same page. It also covers numeric changes, switches and sliders. Keep your components and styling. The rules, JSON tokens and plain HTML examples require no runtime dependencies. Leave browser and system controls to the platform.
+The specification covers dialogs, menus, drawers and collapsible panels that an application renders on the same page. It also covers numeric changes, switches and sliders. Keep your components and styling. The specification, JSON tokens and plain HTML site require no runtime dependencies. Leave browser and system controls to the platform.
 
 ```sh
 git clone https://github.com/Scienmicroit/anchorback-motion.git
@@ -45,7 +53,7 @@ You can also [download the source](https://github.com/Scienmicroit/anchorback-mo
 | Open | 400 ms | `cubic-bezier(.34, 1.2, .64, 1)`. The backdrop settles first. |
 | Return | 300 ms | `ease-out`. A moving target keeps the original deadline. |
 | Numeric change | 600 ms per digit | Changing digits start in sequence, blur briefly and settle. |
-| Switch in the demos | 200 ms | The thumb slides as ✓ and × fade in and out. |
+| Switch on the site | 200 ms | The thumb slides as ✓ and × fade in and out. |
 
 ### Instructions for an AI coding assistant
 
@@ -53,22 +61,8 @@ Add this paragraph to your project's `AGENTS.md`. See the [example in this repos
 
 > Before changing an in-page overlay, read `docs/ui-interaction/README.md`. Identify the trigger, a visible fallback anchor and the focus destination. Keep the existing styling. Apply the rules for opening, returning, handling interruptions and reducing motion. Check each item in `docs/ui-interaction/porting.md` and report what you verified and what remains untested.
 
-## Inspect the full examples
+## Read offline
 
-Open [`demo.html`](demo.html) or [`demo-slow.html`](demo-slow.html) directly in a browser. Both work offline. Keep them together to switch between them. The slow demo opens in 12 seconds and returns in 9. Select **暂停** (pause) before an action, then use **上一帧** (previous frame) or **下一帧** (next frame). The demos and detailed reference documents are in Chinese.
-
-[![Five recorded digit-count changes. Open the interactive examples.](docs/media/digits.gif)](https://scienmicroit.github.io/anchorback-motion/demo.html#counts)
-
-Under [digit-count changes](https://scienmicroit.github.io/anchorback-motion/demo-slow.html#counts), select **全部播放** (play all) twice to see both directions. Compare left, center and right alignment. Watch the retained digits in `100 → 10` and the new ones in `67 → 1242`. Spacing and baseline should stay fixed as the last frame gives way to static text.
-
-| Try | Steps and expected result |
-| --- | --- |
-| [Moving trigger](https://scienmicroit.github.io/anchorback-motion/demo-slow.html#archive) | Open **打开北岬档案**, select **移至复核栏** (move to review), then **归档** (file). During the return, select **移至现场栏** (move to field). The panel turns and arrives on time. |
-| [Nested panels](https://scienmicroit.github.io/anchorback-motion/demo.html#archive) | Open **打开北岬档案**, **查看潮位读数** (tide readings), then **查看原始采样** (raw samples). Close the middle panel. Both inner panels return to its trigger together while the parent stays open. |
-| Missing anchors | Use **暂时隐藏档案入口** to hide the trigger. Repeat with the fallback hidden too. Compare the return to a fallback with the centered shrink and fade. |
-| Menu and preview | Open **筛选记录** (filter records). Try `Tab`, an outside click and an item selection. Open **查看原图** (full image) to check when the background locks and unlocks. |
-| Slider | Drag the zoom slider below the photo. Select **分档** (stepped). The five stops are marked. Travel 70% of an interval to snap to the next stop. Arrow keys move one step. Select the zoom value to reset. |
-| Staggered digits | Switch from 07:40 to 07:30 to change 2.34 to 2.22. The tenths digit blurs by frame 6, the hundredths change at frame 13 and both settle by frame 43. |
-| Reduced motion | Enable **减少动效** at the archive desk. Close nested panels again and check that focus moves once, immediately. |
+Open [`index.html`](index.html) with the [`site/`](site/) directory beside it. Both languages, the reader, timing curves, digit transitions and setup checklist work offline. The full reference documents on GitHub are in Chinese and require a connection to open online.
 
 [MIT License](LICENSE) · [Site source](index.html) · [Motion rules](docs/ui-interaction/motion.md)
