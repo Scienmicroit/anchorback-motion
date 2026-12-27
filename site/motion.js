@@ -38,29 +38,47 @@ const contours = Array.from({length: 58}, (_, i) => {
   $('#ribbon').append(rect);
   return { rect, t, width, height };
 });
+let projection;
 function draw(tilt) {
+  projection = tilt;
   for (const {rect,t} of contours) {
     const s = Math.sin(t * 2 * Math.PI);
     const x = 107 + 353*t + 30*s, y = 375 - 188*t + 52*s;
-    rect.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + (-22 + 218*t + tilt*Math.sin(t*Math.PI)) + ')');
+    const angle = -22 + 218*t + tilt*Math.sin(t*Math.PI);
+    rect.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg)`;
   }
 }
 draw(0);
-let tiltFrame;
-art.addEventListener('pointermove', event => {
-  if (reduce.checked || event.pointerType !== 'mouse') return;
-  const box = art.getBoundingClientRect();
-  cancelAnimationFrame(tiltFrame);
-  tiltFrame = requestAnimationFrame(() => draw(30*((event.clientX-box.x)/box.width-.5)));
+let tiltFrame, touch, replay = [];
+const playing = () => replay[0]?.playState === 'running';
+art.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch') {
+    touch = event.isPrimary ? {x:event.clientX, y:event.clientY, projection} : null;
+  }
 });
-let replay = [];
+art.addEventListener('pointermove', event => {
+  if (reduce.checked || playing() || !event.isPrimary) return;
+  const {left,width} = art.getBoundingClientRect();
+  let next = 30*((event.clientX-left)/width-.5);
+  if (event.pointerType === 'touch') {
+    if (!touch) return;
+    // Let vertical swipes scroll without tilting the figure first.
+    const dx = event.clientX-touch.x;
+    if (!touch.dragging && Math.abs(dx) < Math.max(6, Math.abs(event.clientY-touch.y))) return;
+    touch.dragging = true;
+    next = touch.projection + 30*dx/width;
+  }
+  cancelAnimationFrame(tiltFrame);
+  tiltFrame = requestAnimationFrame(() => draw(Math.max(-15, Math.min(15, next))));
+});
 $('#replay').onclick = () => {
-  if (reduce.checked) return;
-  for (const animation of replay) animation.cancel();
-  draw(0);
+  if (reduce.checked || playing()) return;
+  cancelAnimationFrame(tiltFrame);
+  touch = null;
   replay = contours.map(({rect,width,height}) => {
     const origin = 'translate(107px,375px) rotate(-22deg) scale(' + 130/width + ',' + 95/height + ')';
-    const spread = getComputedStyle(rect).transform;
+    // WebKit can report "none" for an SVG transform attribute. Interpolate the drawn pose as a matrix.
+    const spread = new DOMMatrixReadOnly(rect.style.transform).toString();
     return rect.animate([
       {transform:spread, easing:closing.easing}, {transform:origin,offset:300/880},
       {transform:origin,offset:480/880,easing:opening.easing}, {transform:spread}
@@ -479,6 +497,7 @@ function applyMotion() {
   for (const item of layers) item.busy?.finish();
   for (const slot of digitTracks.keys()) finishDigit(slot);
   cancelAnimationFrame(tiltFrame);
+  touch = null;
   for (const animation of replay) animation.cancel();
   draw(0);
   stopPlayback();

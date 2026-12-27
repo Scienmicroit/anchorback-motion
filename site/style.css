@@ -52,7 +52,7 @@ p{font-size:1.065rem;line-height:1.85;color:var(--muted)}
 #origin{flex:none}
 :focus:not(:focus-visible),section:focus{outline:none}
 .art{margin-left:1%;position:relative;isolation:isolate}
-#shape{display:block;width:104%;color:var(--accent);overflow:visible;touch-action:pan-y}
+#shape{display:block;width:104%;color:var(--accent);overflow:visible;touch-action:pan-y pinch-zoom}
 .axis{stroke:#8e8d85;stroke-width:1.15}
 .art figcaption{position:absolute;bottom:-5px;right:4.5%}
 figcaption button{gap:7px;font-size:.89rem;color:var(--muted);padding:8px 0}
