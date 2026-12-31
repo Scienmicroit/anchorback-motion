@@ -53,11 +53,12 @@ function digitFrames(curve, direction, current, integer = false) {
   });
 }
 const digitTracks = new Map();
+let lastNumberChange = new WeakMap();
 
 function finishDigit(slot) {
   const track = digitTracks.get(slot);
   if (!track) return;
-  for (const effect of [track.animation, ...track.effects]) effect.cancel();
+  for (const effect of track.effects) effect.cancel();
   digitTracks.delete(slot);
   if (slot.classList.contains('integer-run')) {
     // Reuse the incoming glyphs. Repainting a single serif text run can change subpixel spacing.
@@ -106,14 +107,13 @@ function rollDigit(slot, next, direction, timing) {
 }
 
 function trackDigits(slot, animations) {
-  const [animation, ...effects] = animations;
+  const [animation] = animations;
   function complete() {
     if (digitTracks.get(slot)?.animation !== animation) return;
     finishDigit(slot);
   }
   animation.onfinish = complete;
-  const track = { animation, effects };
-  digitTracks.set(slot, track);
+  digitTracks.set(slot, { animation, effects: animations });
 }
 
 // Integer runs use separate outgoing and incoming timelines. Coordinates are
@@ -224,18 +224,32 @@ function rollNumber(element, next) {
   if (previous === next) return;
   const integers = /^\d+$/.test(previous) && /^\d+$/.test(next);
   if (reduce.checked || !element.getClientRects().length || (!integers && previous.length !== next.length)) {
+    lastNumberChange.delete(element);
     finishDigit(element);
     for (const slot of element.children) finishDigit(slot);
     if (integers) rollInteger(element,next,next,1);
     else element.textContent = next;
     return;
   }
+  const now = performance.now();
+  const interval = now - (lastNumberChange.get(element) ?? -Infinity);
+  lastNumberChange.set(element, now);
   const numeric = text => Number(text.replace(/[-:\s]/g, ''));
   const direction = numeric(next) > numeric(previous) ? 1 : -1;
-  if (integers) {
-    rollInteger(element, previous, next, direction);
-    return;
+  if (integers) rollInteger(element, previous, next, direction);
+  else rollSlots(element, previous, next, direction);
+
+  // Speed up the whole reading, including any digits still settling from the last change.
+  if (interval >= 200) return;
+  const rate = Math.min(5, 200 / interval);
+  for (const slot of integers ? [element] : element.children) {
+    for (const effect of digitTracks.get(slot)?.effects ?? []) {
+      if (effect.playbackRate < rate) effect.playbackRate = rate;
+    }
   }
+}
+
+function rollSlots(element, previous, next, direction) {
   if (!element.children.length) {
     // Keep the complete value in a single text node for assistive technology.
     const value = document.createElement('span');

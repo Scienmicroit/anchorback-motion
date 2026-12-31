@@ -496,6 +496,7 @@ function applyMotion() {
   pointArrow(!!menu.open);
   for (const item of layers) item.busy?.finish();
   for (const slot of digitTracks.keys()) finishDigit(slot);
+  lastNumberChange = new WeakMap();
   cancelAnimationFrame(tiltFrame);
   touch = null;
   for (const animation of replay) animation.cancel();

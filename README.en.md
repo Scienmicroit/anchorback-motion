@@ -52,7 +52,7 @@ You can also [download the source](https://github.com/Scienmicroit/anchorback-mo
 | --- | ---: | --- |
 | Open | 400 ms | `cubic-bezier(.34, 1.2, .64, 1)`. The backdrop settles first. |
 | Return | 300 ms | `ease-out`. A moving target keeps the original deadline. |
-| Numeric change | 600 ms per digit | Changing digits start in sequence, blur briefly and settle. |
+| Numeric change | 600 ms per digit by default | Changing digits start in sequence, blur briefly and settle. [Rapid updates](docs/ui-interaction/motion.md#连续快速变化) speed up the roll to as little as 120 ms per digit. |
 | Switch on the site | 200 ms | The thumb slides as ✓ and × fade in and out. |
 
 ### Instructions for an AI coding assistant
