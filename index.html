@@ -43,7 +43,7 @@
 <main id="home">
  <section class="wrap hero" aria-labelledby="name">
   <div class="lead">
-   <div class="eyebrow"><i></i><span data-en="Open-source motion spec">开源交互动效规范</span><span class="version">v1.0.7</span></div>
+   <div class="eyebrow"><i></i><span data-en="Open-source motion spec">开源交互动效规范</span><span class="version">v1.0.8</span></div>
    <h1 id="name">Anchorback<br><em>Motion</em><span class="dot">.</span></h1>
    <h2 class="tagline" data-en="Back to where it came from.">从哪来，回哪去。</h2>
    <p data-en="A motion specification for the web. Dialogs, menus and panels return to their triggers, even when the layout changes.">弹窗、菜单和面板从触发它们的控件展开。即使页面布局改变，它们也能找到原来的入口。</p>
@@ -135,7 +135,7 @@
 <footer class="wrap"><a class="brand" href="#home"><img src="site/mark.svg" alt="" width="32" height="32">Anchorback Motion</a><a href="https://github.com/Scienmicroit/anchorback-motion/blob/main/LICENSE">MIT License</a><a href="https://github.com/Scienmicroit/anchorback-motion">GitHub</a></footer>
 <aside id="checklist" class="sheet" hidden aria-labelledby="audit">
  <article>
-  <div class="sheet-top"><h3 id="audit" data-en="Before you ship">接入自查</h3><button class="dismiss" aria-label="收起自查" data-label="Close checklist">×</button></div>
+  <div class="sheet-top"><h3 id="audit" data-trigger-title></h3><button class="dismiss" aria-label="收起自查" data-label="Close checklist">×</button></div>
   <p data-en="Keep this list open while you read.">对照接入说明逐项勾选，可边看边核对。</p>
   <label><input type="checkbox"><span data-en="The overlay finds its trigger after a layout change.">入口移动后，浮层回到新位置。</span></label>
   <label><input type="checkbox"><span data-en="Esc closes one layer and restores focus.">按 Esc 只关一层，焦点正确归还。</span></label>
@@ -143,15 +143,15 @@
   <a href="https://github.com/Scienmicroit/anchorback-motion/blob/main/docs/ui-interaction/porting.md" data-en="Full checklist on GitHub">完整验收清单</a>
  </article>
 </aside>
-<dialog id="spec" aria-labelledby="chapter" aria-modal="true">
+<dialog id="spec" aria-labelledby="reader-title" aria-modal="true">
  <div class="shade"></div>
  <div class="sheet" id="reader" hidden>
   <article>
-   <div class="sheet-top"><span class="eyebrow"><i></i><span data-en="Motion specification">动效规范</span></span>
+   <div class="sheet-top"><span class="eyebrow"><i></i><span id="reader-title" data-trigger-title></span></span>
     <button id="close" aria-label="收回规范" data-label="Close specification" autofocus><svg class="icon" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
    </div>
    <h2 id="chapter" data-en="Back to its trigger">从哪来，回哪去。</h2>
-   <p data-en="A dialog borrows its button’s shape and label. Once open, it leaves no second button behind. It measures the trigger again before it closes.">弹窗接过按钮的轮廓和文字。窗口展开后，原位不再显示按钮。关闭前，窗口重新测量入口的位置。</p>
+   <p data-en="The dialog title matches the button text. The button stays hidden until the dialog returns to its latest position.">弹窗标题沿用按钮上的文字。窗口展开后，原位不再显示按钮。关闭前，窗口重新测量入口的位置。</p>
    <button class="button primary" id="pin" aria-pressed="false" data-en="Pin the trigger to the header">将入口固定到页首</button>
    <hr>
    <h3 data-en="If the trigger moves">入口移动时</h3>
@@ -167,7 +167,7 @@
  <div class="shade" hidden></div>
  <div class="sheet" id="scopes" hidden>
   <article>
-   <div class="sheet-top"><h2 id="scope-title" data-en="Dismissal rules">关闭范围</h2><button class="dismiss" aria-label="返回规范" data-label="Back to the specification">×</button></div>
+   <div class="sheet-top"><h2 id="scope-title" data-trigger-title></h2><button class="dismiss" aria-label="返回规范" data-label="Back to the specification">×</button></div>
    <h3 data-en="Menus">下拉菜单</h3>
    <p data-en="Select an item, click outside or tab away to dismiss a menu. The trigger remains available throughout.">选中菜单项、点击外部或用 Tab 离开时，只收起当前菜单。原位按钮始终可用。</p>
    <h3 data-en="Dialogs and panels">弹窗与面板</h3>
@@ -178,7 +178,7 @@
  <div class="shade" hidden></div>
  <div class="sheet" id="keyboard" hidden>
   <article>
-   <div class="sheet-top"><h2 id="key-title" data-en="Keyboard and focus">键盘与焦点</h2><button class="dismiss" aria-label="返回关闭范围" data-label="Back to dismissal rules">×</button></div>
+   <div class="sheet-top"><h2 id="key-title" data-trigger-title></h2><button class="dismiss" aria-label="返回关闭范围" data-label="Back to dismissal rules">×</button></div>
    <h3>Esc</h3>
    <p data-en="Close just the top layer. Focus returns to the button that opened it.">只关闭最上层，焦点交还给打开这一层的按钮。</p>
    <h3>Tab / Shift + Tab</h3>

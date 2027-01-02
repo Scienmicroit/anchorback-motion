@@ -43,7 +43,7 @@ cd anchorback-motion
 也可以[下载源码](https://github.com/Scienmicroit/anchorback-motion/archive/refs/heads/main.zip)后解压。将 [`docs/ui-interaction/`](docs/ui-interaction/) 复制到你的项目，先选一个已有的浮层接入。
 
 1. **记录来源。** 为点击、快捷键或自动打开分别确定真实入口、同区域备用锚点和关闭后的焦点目标。保存入口标识，便于布局改变后重新查找。[来源与回位](docs/ui-interaction/patterns.md)
-2. **让外壳接管入口。** 展开首帧对齐入口的位置、尺寸和轮廓，文字逐渐淡出。弹窗展开后隐藏并禁用原按钮。下拉菜单则保留原位按钮，方便再次点击收起。[开合规则](docs/ui-interaction/motion.md)
+2. **让外壳接管入口。** 展开首帧对齐入口的位置、尺寸和轮廓。按钮展开为弹窗时，隐藏并禁用原按钮。外壳上的临时文字逐渐淡出，弹窗标题必须原样显示按钮文字。下拉菜单保留原位按钮，方便再次点击收起。[开合规则](docs/ui-interaction/motion.md)
 3. **收回时重新测量。** 入口途中再次移动，就从当前画面改向，沿用剩余时间。入口不可见时改用备用锚点，两者都不可见时向窗口中心缩小并淡出。[参数文件](docs/ui-interaction/tokens.json)
 4. **确定关闭范围与焦点。** `Esc` 只关最上层。模态窗口回位完成后才解锁背景。菜单因外部点击或 `Tab` 关闭时，保留新目标的焦点。[按输入方式处理关闭](docs/ui-interaction/patterns.md#pat-002--按输入方式确定关闭范围)
 5. **逐帧验收。** 对照[验收清单](docs/ui-interaction/porting.md)，检查首帧、中断帧、末帧和静态首帧。开启减少动效，复查入口恢复、焦点与背景解锁。

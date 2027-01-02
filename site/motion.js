@@ -117,7 +117,8 @@ const layers = [
   ['contents','chapters'], ['check','checklist'], ['read','reader'], ['scope','scopes'], ['keys','keyboard']
 ].map(([id,panel],index) => {
   const trigger = $('#'+id), box = $('#'+panel);
-  return {trigger,box,content:box.firstElementChild, shade:index>=2 ? box.previousElementSibling : null};
+  return {trigger,box,content:box.firstElementChild, title:box.querySelector('[data-trigger-title]'),
+    shade:index>=2 ? box.previousElementSibling : null};
 });
 const [menu, checklist, reader, scopes, keyboard] = layers;
 const stack = layers.slice(2);
@@ -168,14 +169,16 @@ function pointArrow(open) {
 }
 function scopeFocus(item) {
   for (const layer of stack) layer.box.inert = layer !== item;
-  dialog.setAttribute('aria-labelledby',item.box.querySelector('h2').id);
+  dialog.setAttribute('aria-labelledby',item.title.id);
 }
 const focus = el => el?.focus({preventScroll:true});
 function present(item, open, takeFocus=true) {
   const {trigger,box,content} = item;
   if (open === !!item.open || (item.busy && item.busy.root!==item)) return;
+  if (open && item.title) item.title.textContent=trigger.textContent.trim();
   if (item.shade) {
     stopScroll();
+    if (open) scopeFocus(item);
     if (open && !dialog.open) dialog.showModal();
   }
   const members = (!open && item.shade) ? stack.slice(stack.indexOf(item)).filter(layer=>!layer.box.hidden) : [item];
@@ -203,7 +206,6 @@ function present(item, open, takeFocus=true) {
   } else trigger.inert=true;
   if (open) {
     content.scrollTop=0;
-    if (item.shade) scopeFocus(item);
     if (item!==menu) focus(box.querySelector('button'));
   }
   const timing = open ? opening : closing;
